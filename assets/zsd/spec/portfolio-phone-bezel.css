@@ -1,0 +1,24 @@
+/* The same machined-metal enclosure surrounds every standalone still and film. */
+#page-moy-zsd .zt-device-shell{
+ box-sizing:border-box;position:relative;width:min(100%,var(--case-phone-width));aspect-ratio:402/851;
+ margin:0 auto;border-radius:16.5% / 7.8%;container-type:inline-size;isolation:isolate;
+ background:linear-gradient(142deg,#53565b 0%,#b5b8bc 13%,#646970 24%,#30343a 42%,#9a9ea4 82%,#3b3e44 100%);
+ box-shadow:inset 0 0 0 1px #34383d,0 13px 28px #151b2524;
+}
+#page-moy-zsd .zt-device-shell::before{
+ content:"";position:absolute;inset:0.65cqw;border-radius:inherit;pointer-events:none;
+ background:#08090b;box-shadow:0 0 0 max(.45px,.20cqw) #ffffff50,inset 0 0 0 .45px #000;
+}
+#page-moy-zsd .zt-device-glass{
+ position:absolute;inset:2.55cqw;border-radius:15.05% / 7.1%;overflow:hidden;
+ background:#101318;outline:.4px solid #020409;
+}
+#page-moy-zsd .zt-device-shell .zt-device-glass :is(.zt-phone,.zt-film){
+ width:100%;height:100%;border:0;box-shadow:none;border-radius:0;margin:0;
+}
+#page-moy-zsd .zt-device-keys{pointer-events:none;position:absolute;inset:0;z-index:-1}
+#page-moy-zsd .zt-device-keys i{display:block;position:absolute;width:.75cqw;border-radius:.28cqw;background:linear-gradient(90deg,#44474d,#8c9097);box-shadow:0 0 .35px #12151b}
+#page-moy-zsd .zt-device-keys i:nth-child(1){left:-.53cqw;top:19.8%;height:4.1%}
+#page-moy-zsd .zt-device-keys i:nth-child(2){left:-.53cqw;top:29.1%;height:7%}
+#page-moy-zsd .zt-device-keys i:nth-child(3){left:-.53cqw;top:37.5%;height:7%}
+#page-moy-zsd .zt-device-keys i:nth-child(4){right:-.53cqw;top:31.2%;height:11.5%;background:linear-gradient(90deg,#8c9097,#44474d)}

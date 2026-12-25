@@ -1,0 +1,15 @@
+#page-moy-zsd .ze-quote-set{display:flex;flex-direction:column;align-items:flex-start;gap:11px;margin:17px 0 23px}
+#page-moy-zsd .ze-quote-set--graph{margin:0 0 14px;gap:8px}
+#page-moy-zsd .ze-message{--ze-message:#e8f4fd;--ze-message-ink:#183247;position:relative;max-width:min(100%,555px);box-sizing:border-box;border:0;border-radius:16px 16px 16px 4px;background:var(--ze-message);color:var(--ze-message-ink);padding:10px 15px 11px;margin:0 0 0 6px;font-size:15px;line-height:1.42;box-shadow:none}
+#page-moy-zsd .ze-message::before{content:"";position:absolute;left:-6px;bottom:0;width:10px;height:10px;background:var(--ze-message);clip-path:polygon(100% 0,100% 100%,0 100%)}
+#page-moy-zsd .ze-message__label{display:block;color:#176c9a;font-size:11px;font-weight:700;margin-bottom:3px}
+#page-moy-zsd .ze-message q{quotes:"«" "»";font-weight:500;overflow-wrap:anywhere}
+#page-moy-zsd .ze-quote-set--graph .ze-message{max-width:100%;font-size:13px;padding:8px 12px}
+#page-moy-zsd .ze-quote-note{color:var(--ze-muted);font-size:13px!important;line-height:1.4;margin:13px 0 20px!important}
+#page-moy-zsd .ze-quote-note a{color:inherit;text-underline-offset:2px}
+#page-moy-zsd .ze-graph-copy{min-height:180px}
+html[data-theme="dark"] #page-moy-zsd .ze-message{--ze-message:#203440;--ze-message-ink:#eef8fc}
+html[data-theme="dark"] #page-moy-zsd .ze-message__label{color:#8ed4ff}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) #page-moy-zsd .ze-message{--ze-message:#203440;--ze-message-ink:#eef8fc}html:not([data-theme="light"]) #page-moy-zsd .ze-message__label{color:#8ed4ff}}
+@media(max-width:620px){#page-moy-zsd .ze-message{font-size:14px}#page-moy-zsd .ze-graph-copy{min-height:215px}}
+@media(hover:none){#page-moy-zsd .ze-video[data-playing] .ze-play{opacity:1;top:auto;bottom:14px;left:auto;right:11px;transform:none;width:38px;height:38px}}

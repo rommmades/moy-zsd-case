@@ -1,0 +1,202 @@
+/* ZSD case review, 23 Dec. Scoped to this case only. */
+#page-moy-zsd .zt-page .zt-case-header{margin:0 0 24px}
+#page-moy-zsd .zt-page .zt-case-header .case-page__tag{margin:0 0 12px}
+#page-moy-zsd .zt-page .zt-case-header h1{margin:0;text-wrap:balance}
+#page-moy-zsd .zt-page .zt-hero + .zt-summary{margin-top:32px}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut{margin:0;border:1px solid transparent;border-radius:16px;background:var(--paper-alt)}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]{background:var(--paper);border-color:var(--line)}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:20px 24px;min-height:0;color:var(--ink);font:500 18px/1.35 Manrope,sans-serif}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary::-webkit-details-marker{display:none}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary::after{content:none}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary strong{font:inherit;letter-spacing:normal;color:inherit}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary small{font:500 14px/1.4 Manrope,sans-serif;color:var(--ink-faint);margin-left:auto;white-space:nowrap}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--paper);transition:transform .3s}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary i:before{content:"";width:8px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>summary i{transform:rotate(180deg);background:var(--paper-alt)}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut .zt-evidence-body{padding:4px 24px 24px}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut .zt-audit-grid{border-top:0;padding:4px 24px 24px}
+#page-moy-zsd .zt-page #zsd-discovery #zsd-audit{margin-top:10px}
+#page-moy-zsd .zt-page #zsd-solution>.zt-section>.zt-section-header>h3{font-size:clamp(17px,1.8vw,22px);line-height:1.22}
+#page-moy-zsd .zt-page .jg-core{gap:7px}
+#page-moy-zsd .zt-page .jg-core span{font-size:12px;line-height:1.3}
+#page-moy-zsd .zt-page .zt-case-more .case-page__section-footer-label{margin-bottom:20px}
+@media(max-width:900px){
+ #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary{padding:16px 18px;font-size:16px;flex-wrap:wrap;gap:8px 12px}
+ #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary i{margin-left:auto;width:32px;height:32px}
+ #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary small{order:3;margin:0;width:100%;font-size:13px}
+ #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut .zt-evidence-body,#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut .zt-audit-grid{padding:4px 14px 18px}
+ #page-moy-zsd .zt-page .zt-case-header{margin-bottom:20px}
+}
+
+/* Smaller small-job labels, artwork in three project-objective cards. */
+#page-moy-zsd .zt-page .jg-small strong,
+#page-moy-zsd .zt-page .jg-group-1 .jg-small strong{font-size:clamp(11px,1.05vw,14px);line-height:1.28;font-weight:650}
+#page-moy-zsd .zt-page .zt-task-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 24px 24px}
+#page-moy-zsd .zt-page .zt-task-card .zt-task-art{display:block;width:94px;height:94px;object-fit:contain;flex:none;margin:0 0 0 -3px}
+#page-moy-zsd .zt-page .zt-task-card p{margin:0}
+@media(max-width:720px){
+ #page-moy-zsd .zt-page .zt-task-card{flex-direction:row;align-items:center;gap:16px;padding:16px}
+ #page-moy-zsd .zt-page .zt-task-card .zt-task-art{width:76px;height:76px;margin:0}
+ #page-moy-zsd .zt-page .jg-small strong,#page-moy-zsd .zt-page .jg-group-1 .jg-small strong{font-size:12px}
+}
+
+/* Match disclosure heading roles to solution subheadings, and strengthen task titles. */
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary strong{font-family:Unbounded,Manrope,sans-serif;font-weight:600;font-size:17px;line-height:1.3;letter-spacing:-.01em;text-wrap:pretty;min-width:0}
+#page-moy-zsd .zt-page .zt-task-card p>strong{font-size:17px;line-height:1.32;margin-bottom:6px}
+@media(max-width:900px){
+ #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}
+ #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary strong{grid-column:1;grid-row:1}
+ #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary small{grid-column:1;grid-row:2;margin:0;width:auto}
+ #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary i{grid-column:2;grid-row:1/3;align-self:center;margin:0}
+}
+/* Match the native iPhone Dynamic Island on legacy screenshots and calculator movie.
+   New Figma exports already contain the hardware cutout. */
+#page-moy-zsd .zt-audit-slide .zt-device-glass::before,
+#page-moy-zsd #zsd-route .zt-device-glass:has(.zt-film:not(:has(.zt-calculator-native)))::before{
+ content:"";position:absolute;z-index:5;pointer-events:none;
+ top:1.1442%;left:35.0746%;width:29.8507%;height:3.6613%;
+ border-radius:999px;background:radial-gradient(circle at 88% 50%,#0b0c10 0 7%,#040506 8% 100%);
+}
+
+/* ZSD case: graph and playback polish, Dec 25. */
+#page-moy-zsd .zt-page .jg{--jg-surface:#F1F4F6;--jg-card:#fff;--jg-border:#DCE7EB;--jg-accent:#00AEC1;--jg-active:#E5F8FA;--jg-line:#C0D4DB;--jg-muted:#536772;--jg-dot:#DCE7EB}
+html[data-theme=dark] #page-moy-zsd .zt-page .jg{--jg-surface:#101A21;--jg-card:#19272F;--jg-border:#344751;--jg-accent:#32C9D9;--jg-active:#233C44;--jg-line:#45606A;--jg-muted:#A6B8C2;--jg-dot:#263842}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #page-moy-zsd .zt-page .jg{--jg-surface:#101A21;--jg-card:#19272F;--jg-border:#344751;--jg-accent:#32C9D9;--jg-active:#233C44;--jg-line:#45606A;--jg-muted:#A6B8C2;--jg-dot:#263842}}
+#page-moy-zsd .zt-page .jg-big{min-height:90px;padding:14px 16px;gap:6px}
+#page-moy-zsd .zt-page .jg-big strong{font-size:clamp(16px,1.8vw,22px);line-height:1.28}
+#page-moy-zsd .zt-page .jg-core{min-height:78px;gap:5px}
+#page-moy-zsd .zt-page .jg-core strong{font-size:clamp(13px,1.25vw,16px);line-height:1.3}
+#page-moy-zsd .zt-page :is(.jg-big,.jg-core)>span{font-size:11px;line-height:1.35}
+#page-moy-zsd .zt-page .jg-node.jg-small{border:1.5px solid transparent;background:var(--jg-card)}
+#page-moy-zsd .zt-page .jg-node.jg-small[aria-pressed=true]{background:var(--jg-card);border-color:var(--jg-accent);box-shadow:none}
+#page-moy-zsd .zt-page .jg-node.jg-small:hover{border-color:var(--jg-accent)}
+#page-moy-zsd .zt-page .jg-lines circle:not(.is-active){fill:var(--jg-card);stroke:var(--jg-line)}
+#page-moy-zsd .zt-page .jg-lines circle.is-active{fill:var(--jg-accent);stroke:var(--jg-accent)}
+#page-moy-zsd .zt-page .zt-origin-identity .zt-origin-download,#page-moy-zsd .zt-page .zt-origin-identity .zt-origin-download:hover{text-decoration:none!important}
+#page-moy-zsd .zt-page .zt-case-more .case-page__section-footer-label{color:var(--ink)!important}
+#page-moy-zsd .zt-page :is(.zt-film-control,.zt-cover-control){display:grid;place-items:center;font-size:0;line-height:0}
+#page-moy-zsd .zt-page :is(.zt-film-control,.zt-cover-control)::before{content:'';display:block;width:11px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%);transform:translateX(1px)}
+#page-moy-zsd .zt-page :is(.zt-film-control,.zt-cover-control)[data-playing]::before{width:11px;height:12px;clip-path:none;transform:none;background:linear-gradient(to right,currentColor 0 36%,transparent 36% 64%,currentColor 64% 100%)}
+#page-moy-zsd .zt-page :is(.zt-film-control,.zt-cover-control):focus-visible{outline:2px solid #00AEC1;outline-offset:3px}
+#page-moy-zsd .zt-page .zt-cover-control[hidden]{display:none}
+@media(max-width:640px){#page-moy-zsd .zt-page .jg-big{min-height:72px}#page-moy-zsd .zt-page .jg-core{min-height:58px}}
+
+/* Jobs hierarchy and glass playback controls, 25 Dec. */
+#page-moy-zsd .zt-page .jg-head h3{color:var(--ink)}
+#page-moy-zsd .zt-page .jg-node:is(.jg-big,.jg-core,.jg-small){border:2px solid transparent;background:var(--jg-card)}
+#page-moy-zsd .zt-page .jg-node:is(.jg-big,.jg-core,.jg-small):is([aria-pressed=true],.is-related){background:var(--jg-card);border:2px solid var(--jg-accent);box-shadow:none}
+#page-moy-zsd .zt-page .jg-node:is(.jg-big,.jg-core,.jg-small):hover{border-color:var(--jg-accent)}
+#page-moy-zsd .zt-page .jg-node[aria-pressed=true] span{color:var(--jg-muted)}
+#page-moy-zsd .zt-page .jg-node[aria-pressed=true] span::before{content:none}
+#page-moy-zsd .zt-page .zt-caption.zt-caption-playback{display:grid;grid-template-columns:minmax(0,1fr) 38px;align-items:center;gap:12px;min-height:38px;text-align:left;margin-top:12px}
+#page-moy-zsd .zt-page .zt-caption-playback .zt-film-control{position:relative;inset:auto;justify-self:end;align-self:center;display:grid;place-items:center;flex:none;width:38px;height:38px;padding:0;box-sizing:border-box;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(213,225,230,.38));color:var(--ink);box-shadow:0 3px 12px rgba(22,39,48,.12),inset 0 1px 2px rgba(255,255,255,.96),inset 0 -1px 2px rgba(95,124,135,.10);backdrop-filter:blur(16px) saturate(155%);-webkit-backdrop-filter:blur(16px) saturate(155%);cursor:pointer;transition:box-shadow .16s,background .16s,transform .12s}
+#page-moy-zsd .zt-page .zt-caption-playback .zt-film-control::before{content:'';display:block;width:14px;height:14px;margin:0;transform:none;clip-path:polygon(18% 0,86% 50%,18% 100%);background:currentColor}
+#page-moy-zsd .zt-page .zt-caption-playback .zt-film-control[data-playing]::before{width:12px;height:14px;clip-path:none;transform:none;background:linear-gradient(to right,currentColor 0 35%,transparent 35% 65%,currentColor 65% 100%)}
+#page-moy-zsd .zt-page .zt-caption-playback .zt-film-control:hover{box-shadow:0 4px 14px rgba(22,39,48,.18),inset 0 1px 2px rgba(255,255,255,.96)}
+#page-moy-zsd .zt-page .zt-caption-playback .zt-film-control:active{transform:scale(.94)}
+html[data-theme=dark] #page-moy-zsd .zt-page .zt-caption-playback .zt-film-control{background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(139,162,174,.08));border-color:rgba(255,255,255,.22);color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.24),inset 0 1px 2px rgba(255,255,255,.27)}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #page-moy-zsd .zt-page .zt-caption-playback .zt-film-control{background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(139,162,174,.08));border-color:rgba(255,255,255,.22);color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.24),inset 0 1px 2px rgba(255,255,255,.27)}}
+@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-caption-playback .zt-film-control{transition:none}}
+
+/* Shared directional enclosure shadow and frame-edge playback badge. */
+#page-moy-zsd .zt-page .zt-device-shell{overflow:visible;box-shadow:inset 0 0 0 1px #34383d,clamp(9px,1vw,14px) clamp(15px,1.7vw,24px) clamp(20px,2.2vw,31px) rgba(11,30,34,.24),clamp(3px,.3vw,4px) clamp(5px,.5vw,7px) clamp(6px,.65vw,9px) rgba(10,20,24,.16),1px 2px 3px rgba(1,6,8,.12)}
+#page-moy-zsd .zt-page .zt-device-shell > .zt-film-control{position:absolute;inset:auto 4.83% 2.285% auto;transform:translate(50%,50%);z-index:8;display:grid;place-items:center;width:38px;height:38px;padding:0;box-sizing:border-box;border-radius:50%;border:1px solid rgba(255,255,255,.78);background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(213,225,230,.65));color:#14171c;box-shadow:3px 5px 14px rgba(11,30,34,.23),inset 0 1px 2px rgba(255,255,255,.97),inset 0 -1px 3px rgba(95,124,135,.19);backdrop-filter:blur(16px) saturate(155%);-webkit-backdrop-filter:blur(16px) saturate(155%);cursor:pointer;transition:box-shadow .16s,background .16s,transform .12s}
+#page-moy-zsd .zt-page .zt-device-shell > .zt-film-control::before{content:'';display:block;width:14px;height:14px;margin:0;transform:none;clip-path:polygon(18% 0,86% 50%,18% 100%);background:currentColor}
+#page-moy-zsd .zt-page .zt-device-shell > .zt-film-control[data-playing]::before{width:12px;height:14px;clip-path:none;transform:none;background:linear-gradient(to right,currentColor 0 35%,transparent 35% 65%,currentColor 65% 100%)}
+#page-moy-zsd .zt-page .zt-device-shell > .zt-film-control:hover{box-shadow:4px 6px 16px rgba(11,30,34,.3),inset 0 1px 2px rgba(255,255,255,.96)}
+#page-moy-zsd .zt-page .zt-device-shell > .zt-film-control:active{transform:translate(50%,50%) scale(.94)}
+html[data-theme=dark] #page-moy-zsd .zt-page .zt-device-shell > .zt-film-control{background:linear-gradient(145deg,rgba(255,255,255,.31),rgba(139,162,174,.15));border-color:rgba(255,255,255,.31);color:#fff;box-shadow:3px 5px 14px rgba(0,0,0,.32),inset 0 1px 2px rgba(255,255,255,.3)}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #page-moy-zsd .zt-page .zt-device-shell > .zt-film-control{background:linear-gradient(145deg,rgba(255,255,255,.31),rgba(139,162,174,.15));border-color:rgba(255,255,255,.31);color:#fff;box-shadow:3px 5px 14px rgba(0,0,0,.32),inset 0 1px 2px rgba(255,255,255,.3)}}
+@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-device-shell > .zt-film-control{transition:none}}
+
+/* Case rhythm: captions clear of handset shadows, controls on the screen baseline. */
+#page-moy-zsd .zt-page figure:has(> .zt-device-shell)>figcaption.zt-caption{margin-top:24px!important}
+#page-moy-zsd .zt-page .zt-device-shell > .zt-film-control{bottom:1.20%;box-shadow:inset 0 1px 2px rgba(255,255,255,.97),inset 0 -1px 3px rgba(95,124,135,.19)}
+#page-moy-zsd .zt-page .zt-device-shell > .zt-film-control:hover{box-shadow:inset 0 1px 2px rgba(255,255,255,.97),inset 0 -1px 3px rgba(95,124,135,.19)}
+html[data-theme=dark] #page-moy-zsd .zt-page .zt-device-shell > .zt-film-control{box-shadow:inset 0 1px 2px rgba(255,255,255,.30)}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #page-moy-zsd .zt-page .zt-device-shell > .zt-film-control{box-shadow:inset 0 1px 2px rgba(255,255,255,.30)}}
+#page-moy-zsd .zt-page .zt-section{margin-top:59px}
+#page-moy-zsd .zt-page #zsd-context{margin-top:57px}
+#page-moy-zsd .zt-page #zsd-solution>.zt-section{margin-top:55px}
+@media(max-width:720px){#page-moy-zsd .zt-page .zt-section,#page-moy-zsd .zt-page #zsd-context,#page-moy-zsd .zt-page #zsd-solution>.zt-section{margin-top:47px}}
+
+/* Second-level section heading roles and shared case table of contents. */
+#page-moy-zsd .zt-page #zsd-discovery>h2{margin-bottom:20px}
+#page-moy-zsd .zt-page .jg-head>div>h2{margin:0;color:var(--ink)}
+#page-moy-zsd .zt-page h2{scroll-margin-top:24px}
+@media(max-width:720px){#page-moy-zsd .zt-page #zsd-discovery>h2{margin-bottom:16px}}
+
+/* UX audit: original screens paired with verified questions. */
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-intro{margin:0 0 16px;font-size:14px;line-height:1.55;color:var(--ink-soft);max-width:780px}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-tabs{gap:7px;flex-wrap:wrap;margin-bottom:26px}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-slide{width:min(100%,900px);grid-template-columns:var(--case-phone-width) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-text{margin-top:0;min-width:0}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-screen-date{font:550 12px/1.35 Manrope,sans-serif;color:var(--ink-faint);margin:0 0 8px}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-text h4{font-family:Unbounded,Manrope,sans-serif;font-size:clamp(16px,1.5vw,19px);font-weight:600;line-height:1.32;margin:0 0 14px;letter-spacing:-.02em;color:var(--ink)}
+#page-moy-zsd .zt-page #zsd-audit .zt-notes li{background:var(--paper-alt);padding:11px 12px 11px 39px;font-size:14px;line-height:1.45;color:var(--ink-soft)}
+#page-moy-zsd .zt-page #zsd-audit .zt-notes li::before{background:#207480;top:11px;left:10px}
+#page-moy-zsd .zt-page #zsd-audit .zt-notes li[data-active]{background:color-mix(in srgb,#00AEC1 12%,var(--paper));box-shadow:inset 0 0 0 1px #00AEC1}
+#page-moy-zsd .zt-page #zsd-audit .zt-mark{background:#00AEC1;color:#10212A;box-shadow:0 1px 5px #10212a3b;border:1px solid #fff}
+#page-moy-zsd .zt-page #zsd-audit .zt-mark[aria-pressed=true]{background:#10212A;color:#fff}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-questions{margin:24px 0 0;display:grid;gap:8px}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-questions h5{font:700 13px/1.4 Manrope,sans-serif;color:var(--ink-faint);margin:0 0 2px}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-question{padding:12px 14px;border-radius:12px;background:var(--paper-alt);text-align:left;color:var(--ink)}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-question blockquote{margin:0;padding:0;border:0}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-question q{font:500 14px/1.45 Manrope,sans-serif;color:var(--ink);quotes:"«" "»"}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-question footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;color:var(--ink-faint);font:500 11px/1.4 Manrope,sans-serif}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-question footer a{color:inherit;text-decoration:none;margin-left:auto;font-size:14px}
+@media(max-width:720px){#page-moy-zsd .zt-page #zsd-audit .zt-audit-slide{grid-template-columns:1fr;gap:26px}#page-moy-zsd .zt-page #zsd-audit .zt-audit-text{width:100%}#page-moy-zsd .zt-page #zsd-audit .zt-notes li{padding:10px 12px 10px 36px}#page-moy-zsd .zt-page #zsd-audit .zt-notes li::before{position:absolute;top:10px;left:8px;margin:0}#page-moy-zsd .zt-page #zsd-audit .zt-audit-tabs{margin-bottom:20px}#page-moy-zsd .zt-page #zsd-audit .zt-audit-questions{margin-top:16px}}
+
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-text .zt-notes{width:100%;max-width:none}#page-moy-zsd .zt-page #zsd-audit .zt-audit-text .zt-notes li{width:100%;max-width:none;box-sizing:border-box}
+
+/* Autopay is one two-step audit scenario. */
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-slide.zt-audit-slide--pair{width:min(100%,980px);grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(22px,3vw,40px);align-items:start}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start;min-width:0}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-step{min-width:0;text-align:center}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-step .zt-device-shell{width:100%;max-width:250px}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-step-label{display:block;color:var(--ink-faint);font:500 12px/1.35 Manrope,sans-serif;margin:24px 0 0}
+@media(max-width:850px){#page-moy-zsd .zt-page #zsd-audit .zt-audit-slide.zt-audit-slide--pair{grid-template-columns:1fr;gap:26px}#page-moy-zsd .zt-page #zsd-audit .zt-audit-phones{width:min(100%,520px);justify-self:center}}
+@media(max-width:460px){#page-moy-zsd .zt-page #zsd-audit .zt-audit-phones{grid-template-columns:1fr;gap:24px}#page-moy-zsd .zt-page #zsd-audit .zt-audit-step .zt-device-shell{max-width:min(100%,var(--case-phone-width))}}
+
+/* Audit: connect the selected pin to its observation using the Jobs graph vocabulary. */
+#page-moy-zsd .zt-page #zsd-audit{--zt-audit-edge:#00AEC1}
+html[data-theme=dark] #page-moy-zsd .zt-page #zsd-audit{--zt-audit-edge:#32C9D9}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #page-moy-zsd .zt-page #zsd-audit{--zt-audit-edge:#32C9D9}}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-slide{position:relative;overflow:visible}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-connector{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:5;display:none}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-connector path{fill:none;stroke:var(--zt-audit-edge);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;vector-effect:non-scaling-stroke}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-connector circle{fill:var(--zt-audit-edge)}
+#page-moy-zsd .zt-page #zsd-audit .zt-notes li[data-active]{background:var(--paper-alt);box-shadow:inset 0 0 0 2px var(--zt-audit-edge)}
+#page-moy-zsd .zt-page #zsd-audit .zt-mark[aria-pressed=true]{outline:2px solid var(--zt-audit-edge);outline-offset:1px}
+
+/* One high-contrast glass treatment for numbered pins and their matching notes. */
+#page-moy-zsd .zt-page #zsd-audit{--zt-audit-marker:linear-gradient(150deg,color-mix(in srgb,var(--zt-audit-edge) 86%,white) 0%,var(--zt-audit-edge) 44%,color-mix(in srgb,var(--zt-audit-edge) 88%,#005465) 100%);--zt-audit-marker-shine:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(0,43,59,.25),0 2px 6px rgba(0,54,69,.20)}
+#page-moy-zsd .zt-page #zsd-audit .zt-mark,
+#page-moy-zsd .zt-page #zsd-audit .zt-mark[aria-pressed=true],
+#page-moy-zsd .zt-page #zsd-audit .zt-notes li::before{
+ background:var(--zt-audit-marker);color:#fff;border:1px solid rgba(255,255,255,.48);box-shadow:var(--zt-audit-marker-shine);box-sizing:border-box;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:750;text-shadow:0 1px 2px rgba(0,50,62,.70)
+}
+#page-moy-zsd .zt-page #zsd-audit .zt-mark[aria-pressed=true]{outline:2px solid var(--zt-audit-edge);outline-offset:2px}
+#page-moy-zsd .zt-page #zsd-audit .zt-mark:focus-visible{outline:2px solid var(--zt-audit-edge);outline-offset:3px}
+/* Unselected pins reveal the original screenshot; active pins regain full opacity. */
+#page-moy-zsd .zt-page #zsd-audit .zt-mark{transition:background .18s ease,box-shadow .18s ease,border-color .18s ease}
+#page-moy-zsd .zt-page #zsd-audit .zt-mark[aria-pressed=false]{
+ background:color-mix(in srgb,var(--zt-audit-edge) 55%,transparent);
+ border-color:rgba(255,255,255,.62);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.46),0 1px 3px rgba(0,54,69,.15);
+ backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)
+}
+#page-moy-zsd .zt-page #zsd-audit .zt-mark[aria-pressed=true]{background:var(--zt-audit-marker)}
+@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page #zsd-audit .zt-mark{transition:none}}
+/* Same headline role as task cards. */
+html body #page-moy-zsd .zt-page .zt-quote-disclosure .zt-evidence-card h4{font-family:Manrope,sans-serif!important;font-weight:750!important;letter-spacing:normal!important;font-size:17px;line-height:1.32;color:var(--ink);margin:0 0 7px;text-wrap:pretty}
+
+
+/* iOS widget in context and the companion medium size. */
+#page-moy-zsd .zt-page #zsd-widget .zt-media--widget{display:grid;grid-template-columns:var(--case-phone-width) minmax(0,1fr);align-items:center;gap:clamp(28px,5vw,70px);max-width:920px;margin-inline:auto}
+#page-moy-zsd .zt-page #zsd-widget .zt-widget-detail{width:100%;margin:0;min-width:0;text-align:center;align-self:center}
+#page-moy-zsd .zt-page #zsd-widget .zt-widget-detail img{width:min(100%,480px);height:auto;display:block;margin:auto;border-radius:clamp(18px,2.5vw,30px);box-shadow:10px 18px 30px rgba(11,30,34,.18),3px 5px 8px rgba(10,20,24,.13)}
+#page-moy-zsd .zt-page #zsd-widget .zt-widget-detail .zt-caption{margin-top:24px}
+@media(max-width:720px){#page-moy-zsd .zt-page #zsd-widget .zt-media--widget{grid-template-columns:1fr;gap:32px;justify-items:center}#page-moy-zsd .zt-page #zsd-widget .zt-widget-detail{width:min(100%,480px)}}
+/* Temporarily hide the widget section without deleting its content. */
+#page-moy-zsd #zsd-widget[hidden]{display:none!important}

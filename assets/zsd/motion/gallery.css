@@ -1,0 +1,28 @@
+#page-moy-zsd .zsd-motion-block{margin:clamp(38px,6vw,78px) 0}
+#page-moy-zsd .zsd-motion-block>h2{margin-bottom:20px}
+#page-moy-zsd .zsd-motion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.4vw,25px)}
+#page-moy-zsd .zsd-motion-item{min-width:0;margin:0}
+#page-moy-zsd .zsd-motion-well{background:var(--paper-alt,#f4f6f8);padding:clamp(10px,2.15vw,24px);border-radius:24px;min-width:0}
+#page-moy-zsd .zsd-motion-phone{position:relative;width:min(100%,240px);margin-inline:auto;aspect-ratio:23/48;isolation:isolate}
+#page-moy-zsd .zsd-motion-phone>video,
+#page-moy-zsd .zsd-motion-phone>img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;background:transparent;box-shadow:none;border:0;border-radius:0}
+#page-moy-zsd .zsd-motion-phone>video{visibility:hidden}
+#page-moy-zsd .zsd-motion-phone[data-playing]>video{visibility:visible}
+#page-moy-zsd .zsd-motion-phone[data-playing]>img{visibility:hidden}
+#page-moy-zsd .zsd-motion-control{position:absolute;z-index:2;inset:auto 0 9%;margin:0 auto;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff44;background:#122a34ed;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 21px #122a3438}
+#page-moy-zsd .zsd-motion-control:focus-visible{outline:2px solid #309c9f;outline-offset:3px}
+#page-moy-zsd .zsd-motion-control svg{width:18px;height:18px;pointer-events:none}
+#page-moy-zsd .zsd-motion-control .zsd-motion-pause{display:none}
+#page-moy-zsd .zsd-motion-phone[data-running] .zsd-motion-control{opacity:0}
+#page-moy-zsd .zsd-motion-phone:hover .zsd-motion-control,#page-moy-zsd .zsd-motion-control:focus-visible{opacity:1}
+#page-moy-zsd .zsd-motion-phone[data-running] .zsd-motion-play{display:none}
+#page-moy-zsd .zsd-motion-phone[data-running] .zsd-motion-pause{display:block}
+#page-moy-zsd .zsd-motion-item>figcaption{font-size:clamp(14px,1.6vw,17px);font-weight:600;line-height:1.35;margin-top:12px}
+#page-moy-zsd .zsd-motion-fallback{font-size:14px;display:inline-block;margin-top:6px}
+#page-moy-zsd .zsd-motion-fallback[hidden]{display:none}
+@media (max-width:680px){
+ #page-moy-zsd .zsd-motion-grid{grid-template-columns:1fr;gap:26px}
+ #page-moy-zsd .zsd-motion-phone{width:min(80%,230px)}
+ #page-moy-zsd .zsd-motion-well{padding:18px}
+ #page-moy-zsd .zsd-motion-item>figcaption{margin-top:8px}
+}

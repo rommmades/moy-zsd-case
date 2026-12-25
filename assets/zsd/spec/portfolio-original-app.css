@@ -1,0 +1,47 @@
+#page-moy-zsd .zt-origin-app{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 16px;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);border-radius:14px;background:var(--zt-card)}
+#page-moy-zsd .zt-origin-app>img{display:block;width:34px;height:34px;flex:none;object-fit:contain}
+#page-moy-zsd .zt-origin-app .zt-origin-title{font-size:14px;line-height:1.28;font-weight:800;white-space:nowrap}
+#page-moy-zsd .zt-origin-app .zt-origin-author{font-size:13px;line-height:1.3;color:var(--muted,var(--ink));white-space:nowrap}
+#page-moy-zsd .zt-origin-app a{display:inline-flex;align-items:center;gap:4px;margin-left:auto;color:inherit;text-underline-offset:3px;font-size:13px;font-weight:720;line-height:1.4;white-space:nowrap;min-height:32px}
+@media(max-width:1100px){#page-moy-zsd .zt-origin-action{display:none}}
+@media(max-width:480px){#page-moy-zsd .zt-origin-app{gap:7px;padding:8px}#page-moy-zsd .zt-origin-app>img{width:26px;height:26px}#page-moy-zsd .zt-origin-app :is(.zt-origin-title,.zt-origin-author,a){font-size:12px}}
+@media(max-width:345px){#page-moy-zsd .zt-origin-app{gap:5px;padding:6px}#page-moy-zsd .zt-origin-app a span[aria-hidden]{display:none}}
+
+/* Use fills, not outlines, for case panels and pills. Phone hardware and focus rings are not panels. */
+#page-moy-zsd .zt-page :is(.zt-origin-app,.zt-audit,.zt-card,.zt-quote,.zt-summary,.zt-crop,.jg-panel,.jg-node,.jg-details,.jg-segments span),
+#page-moy-zsd .zt-page .zt-tags .zt-caption,
+#page-moy-zsd .zt-page .zt-audit :is(.zt-audit-tabs,.zt-audit-nav) button,
+#page-moy-zsd .zt-page .jg-details .zsp-job-link{border:0}
+#page-moy-zsd .zt-page .zt-tags .zt-caption,
+#page-moy-zsd .zt-page .zt-audit :is(button[aria-pressed=false],.zt-audit-nav button){background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#page-moy-zsd .zt-page .jg-node[aria-pressed=true],
+#page-moy-zsd .zt-page .jg-details .zsp-job-link{background:var(--jg-active)}
+#page-moy-zsd .zt-page .zt-audit-grid{border-top:0}
+
+/* Enlarge each case handset, not the cover. Size remains shared by stills and video. */
+#page-moy-zsd .zt-page{--case-phone-width:min(333.6px,calc((100vw - 130px)*.4))}
+#page-moy-zsd .zt-page .zt-trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#page-moy-zsd .zt-page .zt-media:not(.zt-media--solo){grid-template-columns:repeat(2,minmax(0,var(--case-phone-width)));justify-content:center;gap:26px}
+@media(max-width:1120px){
+ #page-moy-zsd .zt-page .zt-trio{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:var(--case-phone-width);justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 24px}
+ #page-moy-zsd .zt-page .zt-trio>.zt-figure{scroll-snap-align:start}
+}
+@media(max-width:900px){#page-moy-zsd .zt-page{--case-phone-width:min(283.2px,calc((100vw - 130px)*.4))}}
+@media(max-width:720px){
+ #page-moy-zsd .zt-page{--case-phone-width:clamp(187.2px,58.8vw,270px)}
+ #page-moy-zsd .zt-page .zt-media:not(.zt-media--solo){grid-template-columns:minmax(0,var(--case-phone-width))}
+}
+@media(max-width:440px){
+ #page-moy-zsd .zt-page .zt-audit-grid{padding-inline:7px}
+ #page-moy-zsd .zt-audit-slide{gap:7px}
+ #page-moy-zsd .zt-audit-text .zt-notes li{overflow-wrap:anywhere}
+}
+
+#page-moy-zsd .zt-audit-note-narrow{display:none}
+#page-moy-zsd .zt-audit>summary span{white-space:nowrap}
+@media(max-width:440px){
+ #page-moy-zsd .zt-audit-note-wide{display:none}
+ #page-moy-zsd .zt-audit-note-narrow{display:inline}
+}
+
+#page-moy-zsd .zt-page .zt-graph-shell{display:block;margin-inline:0}
