@@ -236,3 +236,10 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
  #page-moy-zsd .zt-page{--case-phone-width:min(300px,calc(100vw - 64px))}
  #page-moy-zsd .zt-page .zt-hero + .zt-intro{margin-top:24px;font-size:16px}
 }
+
+/* Object map, adapted for both screen sizes. */
+#page-moy-zsd .zt-page #zsd-model .zt-orca-map{margin:24px 0 0;width:100%;max-width:100%}
+#page-moy-zsd .zt-page #zsd-model .zt-orca-map picture{display:block;width:100%}
+#page-moy-zsd .zt-page #zsd-model .zt-orca-map img{display:block;width:100%;height:auto;border-radius:20px}
+#page-moy-zsd .zt-page #zsd-model .zt-orca-takeaway{margin:18px 0 0;color:var(--ink-soft);font:500 15px/1.55 Manrope,sans-serif;max-width:900px}
+@media(max-width:720px){#page-moy-zsd .zt-page #zsd-model .zt-orca-map{margin-top:20px;max-width:390px;margin-left:auto;margin-right:auto}#page-moy-zsd .zt-page #zsd-model .zt-orca-map img{border-radius:16px;aspect-ratio:390/835}#page-moy-zsd .zt-page #zsd-model .zt-orca-takeaway{margin-top:16px}}
