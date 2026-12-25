@@ -224,7 +224,6 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 
 /* Final content and adaptive audit, 25 December. */
 #page-moy-zsd .zt-page .zt-hero + .zt-intro{margin:28px 0 0;max-width:920px;font:500 17px/1.6 Manrope,sans-serif;color:var(--ink)}
-#page-moy-zsd .zt-page .zt-origin-stats .zt-origin-source{grid-column:1/-1;color:var(--ink-faint);font:500 11px/1.4 Manrope,sans-serif;max-width:100%;margin-top:-6px}
 #page-moy-zsd .zt-page #zsd-discovery .zt-evidence-intro{font-size:14px;line-height:1.55;color:var(--ink-soft);margin:0 0 16px;max-width:780px}
 /* Keep a right-side gutter for the floating case navigation without shrinking the wide artwork. */
 @media(min-width:721px){
@@ -237,4 +236,3 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
  #page-moy-zsd .zt-page{--case-phone-width:min(300px,calc(100vw - 64px))}
  #page-moy-zsd .zt-page .zt-hero + .zt-intro{margin-top:24px;font-size:16px}
 }
-#page-moy-zsd .zt-page #zsd-autotopup .zt-new-trio{margin-top:24px}
