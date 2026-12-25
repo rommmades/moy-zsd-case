@@ -97,7 +97,7 @@ if(audit){
 }
 const fleetCard=page.querySelector('.zt-fleet-demo');
 if(fleetCard){
- const work='assets/zsd/spec/fleet-clean-work-arrow@3x.png',personal='assets/zsd/spec/fleet-clean-personal-arrow@3x.png?v=4',atlas='assets/zsd/spec/fleet-component-states-arrow@3x.png';
+ const work='assets/zsd/spec/fleet-clean-work-arrow@3x.png?v=6',personal='assets/zsd/spec/fleet-clean-personal-arrow@3x.png?v=6',atlas='assets/zsd/spec/fleet-component-states-arrow@3x.png?v=6';
  const states=[
   ['Рабочий','45634563','Активен',0,'Все дороги России',360,'Легковой 10%',600,2,work,'Автопродление 29.12.2026',null],
   ['Личный','58745093','Неактивен',160,'Только ЗСД и ШМСД',240,'Без тарифной опции',480,0,personal,'',null],
@@ -146,13 +146,13 @@ if(fleetCard){
   clearInterval(timer);timer=0;
   play.textContent=userPlaying?'Ⅱ':'▶';
   play.setAttribute('aria-label',userPlaying?'Приостановить смену состояний':'Включить смену состояний');
-  if(ready&&visibleDemo&&userPlaying&&visible())timer=setInterval(advance,1500);
+  if(ready&&visibleDemo&&userPlaying&&visible())timer=setInterval(advance,1200);
  }
- function advance(){if(!ready||!visibleDemo||!visible()||document.activeElement?.matches('.zt-fleet-hotspot:focus-visible'))return;step=(step+1)%states.length;selected='';draw();showCallout();}
- for(const b of buttons)b.addEventListener('click',()=>{const key=b.dataset.fleetField;selected=selected===key?'':key;buttons.forEach(x=>{const on=x.dataset.fleetField===selected;x.setAttribute('aria-pressed',String(on));x.toggleAttribute('data-fleet-selected',on)});draw();arm();});
+ function advance(){if(!ready||!visibleDemo||!visible())return;step=(step+1)%states.length;selected='';draw();showCallout();}
+ for(const b of buttons)b.addEventListener('click',()=>{const key=b.dataset.fleetField;selected=selected===key?'':key;buttons.forEach(x=>{const on=x.dataset.fleetField===selected;x.setAttribute('aria-pressed',String(on));x.toggleAttribute('data-fleet-selected',on)});draw();});
  play.addEventListener('click',()=>{touched=true;userPlaying=!userPlaying;arm();});
  const obs=new IntersectionObserver(([e])=>{visibleDemo=e.isIntersecting;arm()},{threshold:.45});obs.observe(stage);
  document.addEventListener('visibilitychange',arm);reduced.addEventListener('change',()=>{if(!touched||reduced.matches)userPlaying=!reduced.matches;arm();});window.addEventListener('hashchange',arm);
- Promise.all([work,personal,atlas,'assets/zsd/spec/fleet-callouts-layer@3x.png'].map(src=>{const img=new Image();img.src=src;return img.decode()})).then(()=>{ready=true;draw();showCallout();arm()}).catch(()=>{userPlaying=false;play.disabled=true;draw();arm()});
+ Promise.all([work,personal,atlas,'assets/zsd/spec/fleet-callouts-layer@3x.png?v=6'].map(src=>{const img=new Image();img.src=src;return img.decode()})).then(()=>{ready=true;draw();showCallout();arm()}).catch(()=>{userPlaying=false;play.disabled=true;draw();arm()});
 }
 })();
