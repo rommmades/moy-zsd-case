@@ -97,7 +97,7 @@ if(audit){
 }
 const fleetCard=page.querySelector('.zt-fleet-demo');
 if(fleetCard){
- const work='assets/zsd/spec/fleet-clean-work-arrow@3x.png',personal='assets/zsd/spec/fleet-clean-personal-arrow@3x.png',atlas='assets/zsd/spec/fleet-component-states-arrow@3x.png';
+ const work='assets/zsd/spec/fleet-clean-work-arrow@3x.png',personal='assets/zsd/spec/fleet-clean-personal-arrow@3x.png?v=4',atlas='assets/zsd/spec/fleet-component-states-arrow@3x.png';
  const states=[
   ['Рабочий','45634563','Активен',0,'Все дороги России',360,'Легковой 10%',600,2,work,'Автопродление 29.12.2026',null],
   ['Личный','58745093','Неактивен',160,'Только ЗСД и ШМСД',240,'Без тарифной опции',480,0,personal,'',null],

@@ -200,3 +200,24 @@ html body #page-moy-zsd .zt-page .zt-quote-disclosure .zt-evidence-card h4{font-
 @media(max-width:720px){#page-moy-zsd .zt-page #zsd-widget .zt-media--widget{grid-template-columns:1fr;gap:32px;justify-items:center}#page-moy-zsd .zt-page #zsd-widget .zt-widget-detail{width:min(100%,480px)}}
 /* Temporarily hide the widget section without deleting its content. */
 #page-moy-zsd #zsd-widget[hidden]{display:none!important}
+
+/* Shared glass controls: audit pagination and disclosure chevrons. */
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-nav>button,
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary i,
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>summary i{
+ display:grid;place-items:center;flex:none;box-sizing:border-box;width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;
+ border:1px solid rgba(255,255,255,.78);background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(213,225,230,.65));color:#14171c;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.97),inset 0 -1px 3px rgba(95,124,135,.19);backdrop-filter:blur(16px) saturate(155%);-webkit-backdrop-filter:blur(16px) saturate(155%);font-size:0;line-height:0;
+}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-nav>button svg{display:block;width:18px;height:18px}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-nav>button:disabled{opacity:.42;cursor:default}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-nav>button:not(:disabled):active{transform:scale(.94)}
+#page-moy-zsd .zt-page #zsd-audit .zt-audit-nav>button:focus-visible{outline:2px solid #00AEC1;outline-offset:3px}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>summary i{transform:none}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary i:before{border-color:currentColor;transition:transform .2s}
+#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>summary i:before{transform:translateY(2px) rotate(225deg)}
+html[data-theme=dark] #page-moy-zsd .zt-page #zsd-audit .zt-audit-nav>button,
+html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary i,
+html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>summary i{background:linear-gradient(145deg,rgba(255,255,255,.31),rgba(139,162,174,.15));border-color:rgba(255,255,255,.31);color:#fff;box-shadow:inset 0 1px 2px rgba(255,255,255,.30)}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #page-moy-zsd .zt-page #zsd-audit .zt-audit-nav>button,html:not([data-theme=light]) #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary i,html:not([data-theme=light]) #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>summary i{background:linear-gradient(145deg,rgba(255,255,255,.31),rgba(139,162,174,.15));border-color:rgba(255,255,255,.31);color:#fff;box-shadow:inset 0 1px 2px rgba(255,255,255,.30)}}
+@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page #zsd-discovery .zt-case-cut>summary i:before{transition:none}}
