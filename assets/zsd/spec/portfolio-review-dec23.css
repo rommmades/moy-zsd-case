@@ -391,3 +391,12 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 /* Editorial typography and gentler highlights on the six case illustrations. */
 @media(min-width:901px){#page-moy-zsd .zt-page .zt-section:has(>.zt-card-grid>.zt-task-card)>.zt-section-header>div{padding-top:5px}}
 #page-moy-zsd .zt-page .zt-task-art,#page-moy-zsd .zt-page .zt-impact-art{filter:url(#zt-soft-highlights)}
+
+/* The transponder illustration is part of the shared route. */
+#page-moy-zsd .zt-page .zt-fleet-stage>svg>rect:first-of-type{fill:transparent}
+#page-moy-zsd .zt-page .zt-fleet-stage>svg>g[stroke-linecap="round"][stroke-linejoin="round"]{display:none}
+#page-moy-zsd .zt-page .zt-journey-junction .zt-junction-road{stroke:var(--journey-surface);fill:none;stroke-linecap:round;stroke-linejoin:round}
+#page-moy-zsd .zt-page .zt-journey-junction .zt-junction-dash{stroke:var(--journey-dash);fill:none;stroke-width:1.1;stroke-dasharray:7 10;stroke-linecap:round}
+
+/* Raster callout lettering is rendered with the active theme's ink; no white label tiles. */
+#page-moy-zsd .zt-page .zt-fleet-mark image{filter:url(#zt-fleet-label-ink);mix-blend-mode:normal!important}

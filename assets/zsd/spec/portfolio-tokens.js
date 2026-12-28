@@ -196,6 +196,9 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    const g=el('linearGradient',{id:'zt-journey-shadow-'+(entry?'entry':'exit'),x1:'0%',y1:entry?'0%':'100%',x2:'0%',y2:entry?'100%':'0%'});
    g.append(el('stop',{offset:'0%','stop-color':'var(--ink-soft)','stop-opacity':0}),el('stop',{offset:'100%','stop-color':'var(--ink-soft)','stop-opacity':.10}));defs.append(g);
  }svg.append(defs);
+ const junction=el('g',{class:'zt-journey-junction'}),branchMask=el('mask',{id:'zt-junction-fade',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse'}),branchGrad=el('linearGradient',{id:'zt-junction-gradient',gradientUnits:'userSpaceOnUse'}),branchMaskRect=el('rect',{fill:'url(#zt-junction-gradient)'});
+ for(const [offset,opacity] of [[0,0],[.14,1],[.84,1],[1,0]])branchGrad.append(el('stop',{offset,'stop-color':'white','stop-opacity':opacity}));
+ branchMask.append(branchMaskRect);defs.append(branchGrad,branchMask);svg.append(junction);
  const surface=el('path',{class:'zt-journey-surface'}),dash=el('path',{class:'zt-journey-dash'}),aboveGround=el('g',{mask:'url(#zt-journey-underground)'});aboveGround.append(surface,dash);svg.append(aboveGround);
  const portals=el('g',{class:'zt-journey-tunnels'});svg.append(portals);
  const carLayer=el('g',{mask:'url(#zt-journey-underground)'}),car=el('g',{class:'zt-journey-car'});
@@ -225,6 +228,27 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    for(let i=0;i<xs.length;i++){const stop=straight*weights[i];if(stop>1){y+=stop;d+=' L '+x+' '+y}const len=min[i]*factor+extra*distances[i]/sumDist,nextY=y+len;d+=curve(x,y,xs[i],nextY);x=xs[i];y=nextY}
    if(end-y>1)d+=' L '+x+' '+end;else end=y;
    const roadWidth=narrow?18:extend?31:24;surface.setAttribute('stroke-width',roadWidth);surface.setAttribute('d',d);dash.setAttribute('d',d);total=surface.getTotalLength();
+   junction.replaceChildren();
+   const stage=page.querySelector('.zt-fleet-stage');
+   if(stage){
+    const r=stage.getBoundingClientRect(),L=r.left-rect.left,T=r.top-rect.top,W=r.width,H=r.height;
+    if(W>0&&H>0){
+     const atY=y=>{let lo=0,hi=total;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(surface.getPointAtLength(mid).y<y)lo=mid;else hi=mid;}return surface.getPointAtLength((lo+hi)/2)};
+     const a=atY(T+H*.20),m=atY(T+H*.48),z=atY(T+H*.80);
+     const U={x:L+W*.11,y:T-H*.12},V={x:Math.min(w+extend-4,L+W*1.06),y:T+H*.94};
+     branchGrad.setAttribute('x1',U.x);branchGrad.setAttribute('y1',U.y);branchGrad.setAttribute('x2',V.x);branchGrad.setAttribute('y2',V.y);
+     branchMask.setAttribute('x',-extend);branchMask.setAttribute('y',0);branchMask.setAttribute('width',w+2*extend);branchMask.setAttribute('height',h);
+     branchMaskRect.setAttribute('x',-extend);branchMaskRect.setAttribute('y',0);branchMaskRect.setAttribute('width',w+2*extend);branchMaskRect.setAttribute('height',h);
+     const branchWidth=roadWidth*.69;
+     function road(d,width=branchWidth,fade=false){const g=el('g',fade?{mask:'url(#zt-junction-fade)'}:{});g.append(el('path',{class:'zt-junction-road',d,'stroke-width':width}),el('path',{class:'zt-junction-dash',d}));junction.append(g)}
+     const cross='M '+U.x+' '+U.y+' C '+(L+W*.19)+' '+(T+H*.14)+' '+(L+W*.36)+' '+(T+H*.29)+' '+(L+W*.46)+' '+(T+H*.44)+' S '+(L+W*.82)+' '+(T+H*.80)+' '+V.x+' '+V.y;
+     road(cross,branchWidth,true);
+     const bottomLeft='M '+m.x+' '+m.y+' C '+(L+W*.43)+' '+(T+H*.44)+' '+(L+W*.18)+' '+(T+H*.59)+' '+(L+W*.24)+' '+(T+H*.79)+' C '+(L+W*.31)+' '+(T+H*1.01)+' '+(z.x+W*.02)+' '+(T+H*.95)+' '+z.x+' '+z.y;
+     const topRight='M '+a.x+' '+a.y+' C '+(a.x+W*.05)+' '+(T+H*.12)+' '+(L+W*.93)+' '+(T+H*.05)+' '+(L+W*.94)+' '+(T+H*.30)+' S '+(m.x+W*.16)+' '+(T+H*.61)+' '+m.x+' '+m.y;
+     road(bottomLeft,branchWidth*.63);if(!narrow)road(topRight,branchWidth*.63);
+     svg.dataset.junctionTop=String(Math.round(atY(T).x-L));svg.dataset.junctionBottom=String(Math.round(atY(T+H).x-L));
+    }
+   }
    const intoRect=(r,pad=0)=>({x1:r.left-rect.left-pad,x2:r.right-rect.left+pad,y1:r.top-rect.top-pad,y2:r.bottom-rect.top+pad});
    const contains=(b,p)=>p.x>=b.x1&&p.x<=b.x2&&p.y>=b.y1&&p.y<=b.y2;
    const blocks=[...page.querySelectorAll('p')].filter(n=>!n.closest('.zt-card,.zt-case-cut,.zt-evidence-card,.zt-audit,.zt-fleet-stage')).map(n=>n.getBoundingClientRect()).filter(r=>r.height>38&&r.width>130).map(r=>intoRect(r,5));
@@ -295,4 +319,13 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
   svg.innerHTML='<defs><filter id="zt-soft-highlights" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feComponentTransfer><feFuncR type="table" tableValues="0 .25 .50 .72 .88"/><feFuncG type="table" tableValues="0 .25 .50 .72 .88"/><feFuncB type="table" tableValues="0 .25 .50 .72 .88"/></feComponentTransfer></filter></defs>';
   page.append(svg);
  }
+})();
+
+/* Preserve the original Figma callout lettering while removing its white matte. */
+(()=>{
+ const stage=document.querySelector('#page-moy-zsd .zt-fleet-stage>svg');
+ if(!stage||stage.querySelector('#zt-fleet-label-ink'))return;
+ const ns='http://www.w3.org/2000/svg',defs=document.createElementNS(ns,'defs');
+ defs.innerHTML='<filter id="zt-fleet-label-ink" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.2126 -.7152 -.0722 0 1" result="inkMask"/><feComposite in="inkMask" in2="SourceAlpha" operator="in" result="alphaMask"/><feFlood flood-color="var(--ink)" result="ink"/><feComposite in="ink" in2="alphaMask" operator="in"/></filter>';
+ stage.prepend(defs);
 })();
