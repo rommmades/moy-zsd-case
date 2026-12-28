@@ -359,3 +359,9 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 #page-moy-zsd .zt-page #zsd-outcome .zt-impact-arrow--down{--zt-y:5px}
 @keyframes zt-impact-direction{0%{transform:translateY(calc(var(--zt-y) * -1));opacity:.45}100%{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:no-preference){#page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric[data-zt-appeared] .zt-impact-arrow{animation:zt-impact-direction .6s cubic-bezier(.2,.8,.25,1) both}}
+/* Direct metric statement: directional arrow first, no redundant label. */
+#page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric{flex-direction:row;align-items:flex-start;gap:10px;min-height:116px}
+#page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric>strong{flex:1;min-width:0}
+#page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric>.zt-impact-arrow{width:20px;height:20px;margin-top:1px}
+@media(max-width:900px){#page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric{min-height:0}}
+@media(min-width:1200px){#page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric{min-height:100px}}
