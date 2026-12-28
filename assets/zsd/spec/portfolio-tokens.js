@@ -177,3 +177,46 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  const impactObserver=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){e.target.setAttribute('data-zt-appeared','');impactObserver.unobserve(e.target)}}},{threshold:.55});
  impactMetrics.forEach(metric=>impactObserver.observe(metric));
 }})();
+
+/* Decorative chapter journey, synced with scroll and dynamic section heights. */
+(()=>{
+ const page=document.querySelector('#page-moy-zsd .zt-page');
+ if(!page || page.querySelector('.zt-reading-route'))return;
+ const main=[...page.querySelectorAll(':scope > .zt-section')];
+ const stops=[]; let count=0;
+ for(const section of main){
+  const heading=section.querySelector('h2,h3');
+  if(!heading)continue;
+  stops.push({heading,number:String(++count).padStart(2,'0')});
+  if(section.id==='zsd-solution'){
+   for(const child of section.querySelectorAll(':scope > .zt-section')){
+    const heading=child.querySelector('h3');if(heading)stops.push({heading,minor:true});
+   }
+  }
+ }
+ if(stops.length<2)return;
+ const rail=document.createElement('div'); rail.className='zt-reading-route';rail.setAttribute('aria-hidden','true');
+ const track=document.createElement('div');track.className='zt-reading-track';
+ const progress=document.createElement('div');progress.className='zt-reading-progress';track.append(progress);rail.append(track);
+ for(const stop of stops){const node=document.createElement('span');node.className='zt-reading-stop'+(stop.minor?' zt-reading-stop--minor':'');node.textContent=stop.number||'';rail.append(node);stop.node=node;}
+ page.append(rail);
+ let raf=0,dirty=true,start=0,end=1;
+ function draw(){
+  raf=0;const pageRect=page.getBoundingClientRect();if(!pageRect.height){dirty=true;return}
+  if(dirty){
+   for(const stop of stops){const r=stop.heading.getBoundingClientRect(),line=parseFloat(getComputedStyle(stop.heading).lineHeight)||r.height;stop.y=r.top-pageRect.top+Math.min(r.height,line)/2;stop.node.style.setProperty('--route-y',stop.y+'px');}
+   start=stops[0].y;end=stops[stops.length-1].y;
+   rail.style.setProperty('--route-start',start+'px');rail.style.setProperty('--route-length',Math.max(1,end-start)+'px');dirty=false;
+  }
+  const readingPoint=innerHeight*.30-pageRect.top;
+  const fraction=Math.max(0,Math.min(1,(readingPoint-start)/Math.max(1,end-start)));
+  rail.style.setProperty('--route-progress',String(fraction));
+  let current=-1;for(let i=0;i<stops.length;i++){if(stops[i].y<=readingPoint)current=i;}
+  stops.forEach((s,i)=>{s.node.toggleAttribute('data-reached',i<=current);s.node.toggleAttribute('data-current',i===current)});
+ }
+ function schedule(measure=false){if(measure)dirty=true;if(!raf)raf=requestAnimationFrame(draw)}
+ if('ResizeObserver' in window)new ResizeObserver(()=>schedule(true)).observe(page);
+ window.addEventListener('scroll',()=>schedule(),{passive:true});window.addEventListener('resize',()=>schedule(true),{passive:true});window.addEventListener('hashchange',()=>schedule(true));
+ page.addEventListener('toggle',()=>schedule(true),true);document.fonts?.ready.then(()=>schedule(true));
+ schedule(true);
+})();
