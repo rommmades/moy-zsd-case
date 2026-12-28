@@ -353,3 +353,9 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 #page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric{min-height:124px}
 @media(min-width:901px){#page-moy-zsd .zt-page #zsd-outcome>.zt-section-header,#page-moy-zsd .zt-page .zt-section:has(>.zt-card-grid>.zt-task-card)>.zt-section-header{grid-template-columns:minmax(0,.72fr) minmax(0,1fr)}}
 @media(max-width:900px){#page-moy-zsd .zt-page #zsd-outcome .zt-impact-card{grid-template-columns:72px minmax(0,1fr);gap:12px}#page-moy-zsd .zt-page #zsd-outcome .zt-impact-art{grid-row:1;width:72px;height:72px;align-self:center}#page-moy-zsd .zt-page #zsd-outcome .zt-impact-card h3{grid-row:1;align-self:center}#page-moy-zsd .zt-page #zsd-outcome .zt-impact-card>p{grid-column:1/-1}#page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric{min-height:0}}
+/* Direction is a hypothesis, not a measured result. */
+#page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:22px;color:var(--zt-accent);font:650 12px/1.35 Manrope,sans-serif}
+#page-moy-zsd .zt-page #zsd-outcome .zt-impact-arrow{display:block;width:22px;height:22px;flex:none;overflow:visible;color:var(--zt-accent);--zt-y:-5px}
+#page-moy-zsd .zt-page #zsd-outcome .zt-impact-arrow--down{--zt-y:5px}
+@keyframes zt-impact-direction{0%{transform:translateY(calc(var(--zt-y) * -1));opacity:.45}100%{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:no-preference){#page-moy-zsd .zt-page #zsd-outcome .zt-impact-metric[data-zt-appeared] .zt-impact-arrow{animation:zt-impact-direction .6s cubic-bezier(.2,.8,.25,1) both}}

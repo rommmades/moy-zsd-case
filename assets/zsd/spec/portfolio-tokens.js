@@ -171,4 +171,9 @@ if(fleetCard){
  document.addEventListener('visibilitychange',arm);reduced.addEventListener('change',()=>{if(!touched||reduced.matches)userPlaying=!reduced.matches;arm();});window.addEventListener('hashchange',arm);
  Promise.all([work,personal,atlas,'assets/zsd/spec/fleet-callouts-layer@3x.png?v=7'].map(src=>{const img=new Image();img.src=src;return img.decode()})).then(()=>{ready=true;draw();showCallout();arm()}).catch(()=>{userPlaying=false;play.disabled=true;draw();arm()});
 }
-})();
+
+const impactMetrics=[...page.querySelectorAll('#zsd-outcome .zt-impact-metric')];
+if(impactMetrics.length&&'IntersectionObserver' in window){
+ const impactObserver=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){e.target.setAttribute('data-zt-appeared','');impactObserver.unobserve(e.target)}}},{threshold:.55});
+ impactMetrics.forEach(metric=>impactObserver.observe(metric));
+}})();
