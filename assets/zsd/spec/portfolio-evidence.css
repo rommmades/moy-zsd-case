@@ -19,7 +19,7 @@
 #page-moy-zsd .zt-evidence-card>header{display:flex;gap:6px;align-items:center;font:650 11px/1.3 Manrope,sans-serif;color:var(--muted,var(--ink));margin:0 0 9px}
 #page-moy-zsd .zt-evidence-card>header :is(time,.zt-evidence-date){margin-left:auto;white-space:nowrap;opacity:.82}
 #page-moy-zsd .zt-evidence-avatar{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#356f84;color:#fff}
-#page-moy-zsd .zt-evidence-telegram>.zt-evidence-card:nth-child(2n) .zt-evidence-avatar{background:#71609b}
+
 #page-moy-zsd .zt-evidence-card h4{font:780 15px/1.3 Manrope,sans-serif;margin:0 0 7px;text-wrap:pretty}
 #page-moy-zsd .zt-evidence-card blockquote{margin:0 0 7px;padding:0;border:0}
 #page-moy-zsd .zt-evidence-card q{font-size:14px;line-height:1.55;font-style:italic;quotes:"«" "»"}

@@ -328,3 +328,7 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 @media(min-width:901px){
  #page-moy-zsd .zt-page #zsd-solution>.zt-section>.zt-section-header{grid-template-columns:minmax(0,.72fr) minmax(0,1fr)}
 }
+/* Optically align the first line of the outcome lead with its heading. */
+@media(min-width:901px){
+ #page-moy-zsd .zt-page #zsd-outcome>.zt-section-header>div{padding-top:5px}
+}
