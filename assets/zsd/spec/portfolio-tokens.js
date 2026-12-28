@@ -179,57 +179,58 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
 }})();
 
 
-/* Scroll-driven road and top-view car. Live geometry keeps the route behind the content. */
+
+/* An irregular scroll-driven road with a real top-view vehicle. The road is not masked by text. */
 (()=>{
  const page=document.querySelector('#page-moy-zsd .zt-page');
  if(!page||page.querySelector('.zt-journey-road'))return;
  const ns='http://www.w3.org/2000/svg';
  const el=(name,attrs={})=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;};
  const svg=el('svg',{class:'zt-journey-road','aria-hidden':'true',focusable:'false'});
- const defs=el('defs'),mask=el('mask',{id:'zt-journey-occlusion',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse'});
+ const defs=el('defs'),mask=el('mask',{id:'zt-journey-car-occlusion',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse'});
  const back=el('rect',{fill:'white'});mask.append(back);defs.append(mask);svg.append(defs);
- const layer=el('g',{mask:'url(#zt-journey-occlusion)'});
- const edge=el('path',{class:'zt-journey-edge'}),surface=el('path',{class:'zt-journey-surface'}),dash=el('path',{class:'zt-journey-dash'}),passed=el('path',{class:'zt-journey-passed'});
- layer.append(edge,surface,dash,passed);
- const car=el('g',{class:'zt-journey-car'});
- car.innerHTML='<g><rect x="-12" y="-14" width="4" height="9" rx="2" fill="#23323a"/><rect x="8" y="-14" width="4" height="9" rx="2" fill="#23323a"/><rect x="-12" y="7" width="4" height="9" rx="2" fill="#23323a"/><rect x="8" y="7" width="4" height="9" rx="2" fill="#23323a"/><rect x="-10" y="-21" width="20" height="42" rx="7" fill="var(--journey-car)"/><path d="M-7 -15Q0 -18 7 -15L6 -7H-6Z" style="fill:#e9f8fa;stroke:none"/><rect x="-7" y="-5" width="14" height="15" rx="3" fill="#f1f8fa"/><path d="M-6 12H6L7 17Q0 19 -7 17Z" style="fill:#d5e8ef;stroke:none"/><rect x="-7.5" y="-20" width="5" height="2.5" rx="1.2" fill="#fff"/><rect x="2.5" y="-20" width="5" height="2.5" rx="1.2" fill="#fff"/><rect x="-7.5" y="18" width="5" height="2.4" rx="1.2" fill="#e76863"/><rect x="2.5" y="18" width="5" height="2.4" rx="1.2" fill="#e76863"/></g>';
- layer.append(car);svg.append(layer);page.append(svg);
+ const surface=el('path',{class:'zt-journey-surface'}),dash=el('path',{class:'zt-journey-dash'});
+ svg.append(surface,dash);
+ const carLayer=el('g',{mask:'url(#zt-journey-car-occlusion)'}),car=el('g',{class:'zt-journey-car'});
+ car.append(el('image',{href:'assets/zsd/spec/zsd-journey-car.png?v=1',x:-12,y:-24,width:24,height:48,preserveAspectRatio:'xMidYMid meet'}));
+ carLayer.append(car);svg.append(carLayer);page.append(svg);
  const sections=[...page.querySelectorAll(':scope > .zt-section')].flatMap(s=>s.id==='zsd-solution'?[s,...s.querySelectorAll(':scope > .zt-section')]:[s]);
  let raf=0,dirty=true,total=0,start=0,end=1,scale=1;
  function measure(rect){
    const w=page.clientWidth,h=page.clientHeight;if(!w||!h)return false;
-   const extend=innerWidth>=1200?44:0;svg.setAttribute('viewBox',(-extend)+' 0 '+(w+extend*2)+' '+h);mask.setAttribute('x',-extend);mask.setAttribute('y','0');mask.setAttribute('width',w+extend*2);mask.setAttribute('height',h);back.setAttribute('x',-extend);back.setAttribute('width',w+extend*2);back.setAttribute('height',h);
-   const narrow=w<=720, margin=extend?-20:narrow?11:14;
-   scale=narrow?.66:w<950?.85:1;
+   const extend=innerWidth>=1200?44:0;svg.setAttribute('viewBox',(-extend)+' 0 '+(w+extend*2)+' '+h);mask.setAttribute('x',-extend);mask.setAttribute('y',0);mask.setAttribute('width',w+extend*2);mask.setAttribute('height',h);back.setAttribute('x',-extend);back.setAttribute('width',w+extend*2);back.setAttribute('height',h);
+   const narrow=w<=720,margin=extend?-20:narrow?12:15;
+   scale=narrow?.64:w<950?.82:1;
    const positions=sections.map(s=>s.querySelector('h2,h3')?.getBoundingClientRect().top-rect.top).filter(Number.isFinite);
    if(positions.length<2)return false;
-   start=Math.max(0,positions[0]-24);end=Math.min(h-24,positions.at(-1)+Math.min(250,h-positions.at(-1)-32));
-   const xLeft=margin,xRight=w-margin;
-   const anchors=[{x:xLeft,y:start}];
-   let i=0;for(let j=1;j<positions.length;j++){
-    const y=positions[j]-20;if(y-anchors.at(-1).y<180)continue;
-    anchors.push({x:(++i%2)?xRight:xLeft,y});
+   start=Math.max(0,positions[0]-35);end=Math.min(h-24,positions.at(-1)+Math.min(330,h-positions.at(-1)-32));
+   const left=margin,right=w-margin,lanes=[0,.97,.97,.10,.02,1,.50,.91,.91,.05,.68,.04];
+   const anchors=[{x:left,y:start}];let i=0;
+   for(let j=1;j<positions.length;j++){
+     const y=positions[j]-28;if(y-anchors.at(-1).y<170)continue;
+     const lane=lanes[++i%lanes.length];anchors.push({x:left+(right-left)*lane,y});
    }
    if(end-anchors.at(-1).y>24)anchors.push({x:anchors.at(-1).x,y:end});else end=anchors.at(-1).y;
    let d='M '+anchors[0].x+' '+anchors[0].y;
+   const lead=[.12,.36,0,.24,.06,.42,.10,.27,.02,.18],trail=[.22,.04,.30,.06,.18,.02,.25,.08,.33,.12],curv=[.25,.56,.36,.65,.28,.48,.22,.59,.38,.44];
    for(let k=1;k<anchors.length;k++){
-     const a=anchors[k-1],b=anchors[k],gap=b.y-a.y;
-     d+=' C '+a.x+' '+(a.y+gap*.41)+' '+b.x+' '+(b.y-gap*.41)+' '+b.x+' '+b.y;
+     const a=anchors[k-1],b=anchors[k],g=b.y-a.y;
+     if(Math.abs(a.x-b.x)<3){d+=' L '+b.x+' '+b.y;continue}
+     const smooth=g>360?1:0;
+     const y1=a.y+g*lead[k%lead.length]*smooth,y2=b.y-g*trail[k%trail.length]*smooth,span=y2-y1;
+     if(y1>a.y+1)d+=' L '+a.x+' '+y1;
+     const t=curv[k%curv.length];
+     d+=' C '+a.x+' '+(y1+span*t)+' '+b.x+' '+(y2-span*(.78-t/2))+' '+b.x+' '+y2;
+     if(y2<b.y-1)d+=' L '+b.x+' '+b.y;
    }
-   const roadWidth=narrow?16:extend?30:22;
-   edge.setAttribute('stroke-width',roadWidth);surface.setAttribute('stroke-width',roadWidth-2);for(const p of [edge,surface,dash,passed])p.setAttribute('d',d);
-   total=edge.getTotalLength();
+   const roadWidth=narrow?18:extend?31:24;
+   surface.setAttribute('stroke-width',roadWidth);for(const p of [surface,dash])p.setAttribute('d',d);
+   total=surface.getTotalLength();
    while(mask.children.length>1)mask.lastChild.remove();
-   const add=(r,pad,rx)=>{if(!r.width||!r.height)return;mask.append(el('rect',{x:r.left-rect.left-pad,y:r.top-rect.top-pad,width:r.width+pad*2,height:r.height+pad*2,rx,fill:'black'}))};
-   for(const node of page.querySelectorAll('.zt-hero,.zt-card,.zt-audit,.zt-case-cut,.zt-evidence-card,.zt-device-shell,.zt-fleet-stage,.zt-context-app,.zt-jobs,.zt-job-graph,[class*="job-graph"],figure img,figure video,button,svg:not(.zt-journey-road):not(.zt-journey-road *)')){
-    if(node.closest('.zt-journey-road'))continue;
-    let r=node.getBoundingClientRect();add(r,0,10);
-   }
-   for(const node of page.querySelectorAll('h1,h2,h3,h4,p,figcaption,li,summary')){
-     if(node.closest('.zt-journey-road'))continue;
-     const r=node.getBoundingClientRect();if(!r.width||!r.height)continue;
-     add(r,10,10);
-
+   /* Only the car is hidden around text, while the continuous road remains visible under it. */
+   const add=(r,pad)=>{if(!r.width||!r.height)return;mask.append(el('rect',{x:r.left-rect.left-pad,y:r.top-rect.top-pad,width:r.width+pad*2,height:r.height+pad*2,rx:6,fill:'black'}))};
+   for(const node of page.querySelectorAll('h1,h2,h3,h4,p,figcaption,li,summary,button')){
+     if(node.closest('.zt-journey-road'))continue;const r=node.getBoundingClientRect();if(!r.width||!r.height)continue;add(r,7);
    }
    dirty=false;return true;
  }
@@ -237,12 +238,11 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    raf=0;const rect=page.getBoundingClientRect();if(!rect.height){dirty=true;return}
    if(dirty&&!measure(rect))return;if(!total)return;
    const y=Math.max(start,Math.min(end,innerHeight*.36-rect.top));
-   let lo=0,hi=total;for(let i=0;i<18;i++){const n=(lo+hi)/2;if(edge.getPointAtLength(n).y<y)lo=n;else hi=n;}
-   const len=(lo+hi)/2,a=edge.getPointAtLength(len),b=edge.getPointAtLength(Math.min(total,len+4)),c=edge.getPointAtLength(Math.max(0,len-4));
+   let lo=0,hi=total;for(let i=0;i<18;i++){const n=(lo+hi)/2;if(surface.getPointAtLength(n).y<y)lo=n;else hi=n;}
+   const len=(lo+hi)/2,a=surface.getPointAtLength(len),b=surface.getPointAtLength(Math.min(total,len+4)),c=surface.getPointAtLength(Math.max(0,len-4));
    const angle=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+90;
    car.setAttribute('transform','translate('+a.x+' '+a.y+') rotate('+angle+') scale('+scale+')');
    car.style.visibility=(innerHeight*.36-rect.top<start-10||innerHeight*.36-rect.top>end+20)?'hidden':'visible';
-   passed.setAttribute('stroke-dasharray',len+' '+(total+1));
    svg.dataset.journeyProgress=String(Math.round(len/total*1000)/1000);
  }
  function schedule(measure=false){if(measure)dirty=true;if(!raf)raf=requestAnimationFrame(draw)}
