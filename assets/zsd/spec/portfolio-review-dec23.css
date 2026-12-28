@@ -379,7 +379,7 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 
 /* A cold-gray road. Tunnel portals are visible, but the tunnel itself is underground. */
 #page-moy-zsd .zt-page{position:relative;isolation:isolate}
-#page-moy-zsd .zt-page .zt-journey-road{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:-1;--journey-surface:color-mix(in srgb,var(--paper-alt) 60%,var(--paper));--journey-dash:color-mix(in srgb,var(--paper-alt) 97%,var(--ink-soft) 3%);--journey-tunnel:color-mix(in srgb,var(--paper-alt) 86%,var(--ink-soft) 14%)}
+#page-moy-zsd .zt-page .zt-journey-road{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:-1;--journey-surface:color-mix(in srgb,var(--paper-alt) 60%,var(--paper));--journey-dash:color-mix(in srgb,var(--paper-alt) 92%,var(--ink-soft) 8%);--journey-tunnel:color-mix(in srgb,var(--paper-alt) 86%,var(--ink-soft) 14%)}
 #page-moy-zsd .zt-page .zt-journey-road path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #page-moy-zsd .zt-page .zt-journey-road .zt-journey-surface{stroke:var(--journey-surface)}
 #page-moy-zsd .zt-page .zt-journey-road .zt-journey-dash{stroke:var(--journey-dash);stroke-width:1.5;stroke-dasharray:9 12}

@@ -194,7 +194,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  mask.append(back);defs.append(mask);
  for(const entry of [true,false]){
    const g=el('linearGradient',{id:'zt-journey-shadow-'+(entry?'entry':'exit'),x1:'0%',y1:entry?'0%':'100%',x2:'0%',y2:entry?'100%':'0%'});
-   g.append(el('stop',{offset:'0%','stop-color':'var(--ink-soft)','stop-opacity':0}),el('stop',{offset:'100%','stop-color':'var(--ink-soft)','stop-opacity':.20}));defs.append(g);
+   g.append(el('stop',{offset:'0%','stop-color':'var(--ink-soft)','stop-opacity':0}),el('stop',{offset:'100%','stop-color':'var(--ink-soft)','stop-opacity':.10}));defs.append(g);
  }svg.append(defs);
  const surface=el('path',{class:'zt-journey-surface'}),dash=el('path',{class:'zt-journey-dash'}),aboveGround=el('g',{mask:'url(#zt-journey-underground)'});aboveGround.append(surface,dash);svg.append(aboveGround);
  const portals=el('g',{class:'zt-journey-tunnels'});svg.append(portals);
