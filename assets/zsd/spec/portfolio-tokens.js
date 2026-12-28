@@ -17,7 +17,23 @@ const io=new IntersectionObserver(events=>{for(const e of events){if(e.target===
 io.observe(hero);for(const o of videos)io.observe(o.v);
 function global(){coverDraw();for(const o of videos){if(visible()&&!reduced.matches)playVideo(o);else o.v.pause();drawVideo(o)}}
 document.addEventListener('visibilitychange',global);window.addEventListener('hashchange',global);reduced.addEventListener('change',global);
-for(const [i,fig] of [...page.querySelectorAll('.zt-figure')].entries()){const list=[...fig.querySelectorAll('.zt-notes li')];const pins=[...fig.querySelectorAll('.zt-mark')];pins.forEach((b,j)=>{if(!list[j])return;list[j].id='zt-note-'+i+'-'+j;b.setAttribute('aria-controls',list[j].id);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';pins.forEach((p,k)=>{p.setAttribute('aria-pressed',String(on&&k===j));list[k].toggleAttribute('data-active',on&&k===j)})});});}
+for(const [i,fig] of [...page.querySelectorAll('.zt-figure')].entries()){
+ const list=[...fig.querySelectorAll('.zt-notes li')],pins=[...fig.querySelectorAll('.zt-mark')];
+ const triggers=list.map((note,j)=>{
+  if(!pins[j])return null;
+  const button=document.createElement('button');button.type='button';button.className='zt-note-trigger';
+  button.append(...note.childNodes);note.append(button);
+  button.setAttribute('aria-pressed','false');
+  pins[j].id='zt-pin-'+i+'-'+j;note.id='zt-note-'+i+'-'+j;
+  button.setAttribute('aria-controls',pins[j].id);
+  note.addEventListener('click',()=>{fig.dataset.ztNoteOrigin='true';try{pins[j].click()}finally{delete fig.dataset.ztNoteOrigin}});
+  return button;
+ });
+ pins.forEach((b,j)=>{if(!list[j])return;b.setAttribute('aria-controls',list[j].id);b.addEventListener('click',()=>{
+  const on=b.getAttribute('aria-pressed')!=='true';
+  pins.forEach((p,k)=>{const selected=on&&k===j;p.setAttribute('aria-pressed',String(selected));list[k]?.toggleAttribute('data-active',selected);triggers[k]?.setAttribute('aria-pressed',String(selected))});
+ });});
+}
 const audit=page.querySelector('.zt-audit');
 if(audit){
  const slides=[...audit.querySelectorAll('.zt-audit-slide')],tabs=[...audit.querySelectorAll('[data-zt-audit-tab]')];
@@ -40,7 +56,7 @@ if(audit){
    }
    return d+' L'+points[points.length-1].join(' ');
  }
- function drawConnector(animate=false){
+ function drawConnector(animate=false,reverse=false){
    const slide=slides[active],pin=slide?.querySelector('.zt-mark[aria-pressed=true]'),note=slide?.querySelector('.zt-notes li[data-active]');
    if(!audit.open||!pin||!note||slide.hidden){connector.hidden=true;connector.style.display='none';lastPin=null;return;}
    if(connector.parentNode!==slide)slide.append(connector);
@@ -72,11 +88,11 @@ if(audit){
    const holes=[...slide.querySelectorAll('.zt-mark')].filter(b=>b!==pin).map(b=>{const r=b.getBoundingClientRect(),c=document.createElementNS(ns,'circle');c.setAttribute('cx',absX((r.left+r.right)/2));c.setAttribute('cy',absY((r.top+r.bottom)/2));c.setAttribute('r',Math.max(r.width,r.height)/2+1);c.setAttribute('fill','black');return c;});
    mask.replaceChildren(area,...holes);
    line.setAttribute('d',d);dot.setAttribute('cx',end[0]);dot.setAttribute('cy',end[1]);
-   if(animate&&lastPin!==pin&&!reduced.matches){line.getAnimations().forEach(a=>a.cancel());dot.getAnimations().forEach(a=>a.cancel());line.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:420,easing:'cubic-bezier(.22,.7,.25,1)'});dot.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],{duration:420});}
+   if(animate&&lastPin!==pin&&!reduced.matches){line.getAnimations().forEach(a=>a.cancel());dot.getAnimations().forEach(a=>a.cancel());line.animate([{strokeDashoffset:reverse?-1:1},{strokeDashoffset:0}],{duration:420,easing:'cubic-bezier(.22,.7,.25,1)'});if(!reverse)dot.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],{duration:420});}
    lastPin=pin;
  }
  function queueConnector(){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>drawConnector(false))}
- audit.addEventListener('click',e=>{if(e.target.closest('.zt-mark'))drawConnector(true)});
+ audit.addEventListener('click',e=>{if(e.target.closest('.zt-mark'))drawConnector(true,e.target.closest('.zt-audit-slide')?.dataset.ztNoteOrigin==='true')});
  audit.addEventListener('toggle',queueConnector);
  window.addEventListener('resize',queueConnector,{passive:true});
  if('ResizeObserver'in window){const obs=new ResizeObserver(queueConnector);slides.forEach(slide=>{obs.observe(slide);slide.querySelectorAll('.zt-notes li,.zt-device-shell').forEach(e=>obs.observe(e))});}

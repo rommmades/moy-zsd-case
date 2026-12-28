@@ -315,3 +315,11 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 @media(max-width:480px){#page-moy-zsd .zt-page #zsd-context .zt-context-columns .zt-origin-app{grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px}#page-moy-zsd .zt-page #zsd-context .zt-context-columns .zt-origin-app>img{width:44px;height:44px}#page-moy-zsd .zt-page #zsd-context .zt-origin-app>.zt-origin-download{grid-column:2;grid-row:2;justify-self:start;min-height:26px;margin:-8px 0 0}#page-moy-zsd .zt-page #zsd-context .zt-origin-stats{grid-row:3;padding-top:14px;gap:12px}#page-moy-zsd .zt-page #zsd-context .zt-origin-stats a strong{font-size:20px}#page-moy-zsd .zt-page #zsd-context .zt-origin-title{font-size:20px}}
 #page-moy-zsd .zt-page #zsd-context .zt-origin-stats a strong small{font:inherit;color:inherit;letter-spacing:inherit}
 #page-moy-zsd .zt-page #zsd-context .zt-origin-app a,#page-moy-zsd .zt-page #zsd-context .zt-origin-app a:hover,#page-moy-zsd .zt-page #zsd-context .zt-origin-app a span,#page-moy-zsd .zt-page #zsd-context .zt-origin-app a:hover span{text-decoration:none}
+
+
+/* Audit observations are accessible controls as well as pins. */
+#page-moy-zsd .zt-page #zsd-audit .zt-notes li{cursor:pointer}
+#page-moy-zsd .zt-page #zsd-audit .zt-note-trigger{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;text-align:left;cursor:pointer;appearance:none}
+#page-moy-zsd .zt-page #zsd-audit .zt-note-trigger:focus-visible{outline:none}
+#page-moy-zsd .zt-page #zsd-audit .zt-notes li:has(.zt-note-trigger:focus-visible){outline:2px solid var(--zt-audit-edge);outline-offset:3px}
+#page-moy-zsd .zt-page #zsd-audit .zt-notes li::before{pointer-events:none}
