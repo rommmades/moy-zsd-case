@@ -182,7 +182,8 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
 
 
 
-/* Gentle long bends, genuine underground occlusion and a visible final stop. */
+
+/* Stable vertical road along disclosure blocks, generous tunnels and an animated exit. */
 (()=>{
  const page=document.querySelector('#page-moy-zsd .zt-page');
  if(!page||page.querySelector('.zt-journey-road'))return;
@@ -191,75 +192,78 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  const svg=el('svg',{class:'zt-journey-road','aria-hidden':'true',focusable:'false'});
  const defs=el('defs'),mask=el('mask',{id:'zt-journey-underground',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse'}),back=el('rect',{fill:'white'});
  mask.append(back);defs.append(mask);svg.append(defs);
- const surface=el('path',{class:'zt-journey-surface'}),dash=el('path',{class:'zt-journey-dash'});
- const aboveGround=el('g',{mask:'url(#zt-journey-underground)'});aboveGround.append(surface,dash);svg.append(aboveGround);
+ const surface=el('path',{class:'zt-journey-surface'}),dash=el('path',{class:'zt-journey-dash'}),aboveGround=el('g',{mask:'url(#zt-journey-underground)'});aboveGround.append(surface,dash);svg.append(aboveGround);
  const portals=el('g',{class:'zt-journey-tunnels'});svg.append(portals);
  const carLayer=el('g',{mask:'url(#zt-journey-underground)'}),car=el('g',{class:'zt-journey-car'});
- car.append(el('image',{href:'assets/zsd/spec/zsd-journey-car.png?v=1',x:-12,y:-24,width:24,height:48,preserveAspectRatio:'xMidYMid meet'}));
- carLayer.append(car);svg.append(carLayer);page.append(svg);
- let raf=0,dirty=true,total=0,start=0,end=1,scale=1,ranges=[];
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- const smooth=t=>t*t*(3-2*t);
+ car.append(el('image',{href:'assets/zsd/spec/zsd-journey-car.png?v=1',x:-12,y:-24,width:24,height:48,preserveAspectRatio:'xMidYMid meet'}));carLayer.append(car);svg.append(carLayer);page.append(svg);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let raf=0,dirty=true,total=0,start=0,end=1,scale=1,ranges=[],exitStart=null;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=t=>t*t*(3-2*t);
  function measure(rect){
    const w=page.clientWidth,h=page.clientHeight;if(!w||!h)return false;
    const extend=innerWidth>=1200?44:0;svg.setAttribute('viewBox',(-extend)+' 0 '+(w+extend*2)+' '+h);
-   mask.setAttribute('x',-extend);mask.setAttribute('y',0);mask.setAttribute('width',w+extend*2);mask.setAttribute('height',h);back.setAttribute('x',-extend);back.setAttribute('y',0);back.setAttribute('width',w+extend*2);back.setAttribute('height',h);
+   mask.setAttribute('x',-extend);mask.setAttribute('y',0);mask.setAttribute('width',w+extend*2);mask.setAttribute('height',h+80);back.setAttribute('x',-extend);back.setAttribute('y',0);back.setAttribute('width',w+extend*2);back.setAttribute('height',h+80);
    const narrow=w<=720,margin=extend?-20:narrow?10:13;scale=narrow?.64:w<950?.82:1;
-   const hero=page.querySelector('.zt-hero').getBoundingClientRect();
-   const context=page.querySelector('#zsd-context').getBoundingClientRect();
-   start=Math.max(0,hero.bottom-rect.top-Math.min(220,hero.height*.45));
-   end=h-(narrow?190:150);
+   const hero=page.querySelector('.zt-hero').getBoundingClientRect(),context=page.querySelector('#zsd-context').getBoundingClientRect(),discovery=page.querySelector('#zsd-discovery').getBoundingClientRect();
+   start=Math.max(0,hero.bottom-rect.top-Math.min(220,hero.height*.45));end=h+48;
    const left=margin,right=w-margin,span=right-left;
-   const x0=hero.left-rect.left+Math.min(55,hero.width*.1),y0=Math.min(end-400,Math.max(start+Math.abs(x0-left)*2.5,context.top-rect.top-26));
+   const x0=hero.right-rect.left-Math.min(55,hero.width*.1),preY=Math.max(start+Math.abs(x0-right)*2.5,context.top-rect.top-26),y0=Math.max(preY+50,discovery.bottom-rect.top+22);
    let d='M '+x0+' '+start;
    function curve(x,y,x1,y1){const g=y1-y;return ' C '+x+' '+(y+g/3)+' '+x1+' '+(y1-g/3)+' '+x1+' '+y1}
-   d+=curve(x0,start,left,y0);
-   // Six unequal shallow moves, with longer stretches along each outer side.
-   const lanes=[.18,1,.84,1,.48,0],weights=[.08,.2,.06,.12,.18,.2,.16];
-   const xs=lanes.map(t=>left+t*span);
-   const distances=xs.map((x,i)=>Math.abs(x-(i?xs[i-1]:left)));
+   d+=curve(x0,start,right,preY)+' L '+right+' '+y0;svg.dataset.disclosureRoadX=String(right);svg.dataset.disclosureRoadStart=String(preY);svg.dataset.disclosureRoadEnd=String(y0);
+   // Only the vertical straight grows when a disclosure opens.
+   const lanes=[.84,.05,.15,.70,.95,1],weights=[.12,.16,.06,.12,.18,.16,.2];
+   const xs=lanes.map(t=>left+t*span),distances=xs.map((x,i)=>Math.abs(x-(i?xs[i-1]:right)));
    const available=end-y0,min=distances.map(x=>x*2.35+45),minSum=min.reduce((a,b)=>a+b,0);
    const blank=Math.max(0,available-minSum),straight=blank*.58,extra=blank*.42;
    const factor=available<minSum?available/minSum:1,sumDist=distances.reduce((a,b)=>a+b,0)||1;
-   let x=left,y=y0;
-   for(let i=0;i<xs.length;i++){
-     const stop=straight*weights[i];if(stop>1){y+=stop;d+=' L '+x+' '+y}
-     const len=min[i]*factor+extra*distances[i]/sumDist,nextY=y+len;
-     d+=curve(x,y,xs[i],nextY);x=xs[i];y=nextY;
-   }
-   if(end-y>1)d+=' L '+x+' '+end;else end=y;d+=' L '+x+' '+(end+28*scale);
-   const roadWidth=narrow?18:extend?31:24;
-   surface.setAttribute('stroke-width',roadWidth);surface.setAttribute('d',d);dash.setAttribute('d',d);total=surface.getTotalLength();
-   const blocks=[...page.querySelectorAll('p')].filter(n=>!n.closest('.zt-card,.zt-case-cut,.zt-evidence-card,.zt-audit,.zt-fleet-stage')).map(n=>n.getBoundingClientRect()).filter(r=>r.height>38&&r.width>130).map(r=>({x1:r.left-rect.left-5,x2:r.right-rect.left+5,y1:r.top-rect.top-5,y2:r.bottom-rect.top+5}));
+   let x=right,y=y0;
+   for(let i=0;i<xs.length;i++){const stop=straight*weights[i];if(stop>1){y+=stop;d+=' L '+x+' '+y}const len=min[i]*factor+extra*distances[i]/sumDist,nextY=y+len;d+=curve(x,y,xs[i],nextY);x=xs[i];y=nextY}
+   if(end-y>1)d+=' L '+x+' '+end;else end=y;
+   const roadWidth=narrow?18:extend?31:24;surface.setAttribute('stroke-width',roadWidth);surface.setAttribute('d',d);dash.setAttribute('d',d);total=surface.getTotalLength();
+   const intoRect=(r,pad=0)=>({x1:r.left-rect.left-pad,x2:r.right-rect.left+pad,y1:r.top-rect.top-pad,y2:r.bottom-rect.top+pad});
+   const contains=(b,p)=>p.x>=b.x1&&p.x<=b.x2&&p.y>=b.y1&&p.y<=b.y2;
+   const blocks=[...page.querySelectorAll('p')].filter(n=>!n.closest('.zt-card,.zt-case-cut,.zt-evidence-card,.zt-audit,.zt-fleet-stage')).map(n=>n.getBoundingClientRect()).filter(r=>r.height>38&&r.width>130).map(r=>intoRect(r,5));
+   const phones=[...page.querySelectorAll('.zt-device-shell')].map(n=>intoRect(n.getBoundingClientRect(),-5));
    ranges=[];let begin=null;
    for(let l=0;l<=total+5;l+=5){
-    const p=surface.getPointAtLength(Math.min(l,total)),inside=l<total&&blocks.some(b=>p.x>=b.x1&&p.x<=b.x2&&p.y>=b.y1&&p.y<=b.y2);
+    const p=surface.getPointAtLength(Math.min(l,total)),inside=l<total&&blocks.some(b=>contains(b,p));
     if(inside&&begin===null)begin=l;
-    if(!inside&&begin!==null){if(l-begin>=28)ranges.push([Math.max(0,begin-6),Math.min(total,l+6)]);begin=null}
+    if(!inside&&begin!==null){
+     if(l-begin>=18){
+      const a=Math.max(0,begin-30*scale),minLen=narrow?135:190;let b=Math.min(total-155,Math.max(l+16*scale,a+minLen));
+      // If a handset is close ahead, place the exit beneath it, rather than making a tiny tunnel.
+      for(let q=b;q<Math.min(total-155,b+(narrow?240:380));q+=8){const p=surface.getPointAtLength(q);if(phones.some(r=>contains(r,p))){b=Math.min(total-155,q+36*scale);break}}
+      if(b>a+20)ranges.push([a,b]);
+     }begin=null
+    }
    }
-   const merged=[];for(const r of ranges){const last=merged.at(-1);if(last&&r[0]-last[1]<30)last[1]=r[1];else merged.push(r)}ranges=merged;
+   const merged=[];for(const r of ranges){const last=merged.at(-1);if(last&&r[0]-last[1]<65)last[1]=Math.max(last[1],r[1]);else merged.push(r)}ranges=merged;
    portals.replaceChildren();while(mask.children.length>1)mask.lastChild.remove();
    for(const [a,b] of ranges){
-     // A butt-capped stroke hides the exact road interval, including the car as it drives in.
-     const cut=el('path',{d,stroke:'black','stroke-width':roadWidth+10,'stroke-dasharray':'0 '+a+' '+(b-a)+' '+(total+1),style:'stroke-linecap:butt;stroke-linejoin:round;fill:none'});
-     mask.append(cut);
+     mask.append(el('path',{d,stroke:'black','stroke-width':roadWidth+10,'stroke-dasharray':'0 '+a+' '+(b-a)+' '+(total+1),style:'stroke-linecap:butt;stroke-linejoin:round;fill:none'}));
      for(const l of [a,b]){const p=surface.getPointAtLength(l),p1=surface.getPointAtLength(Math.max(0,l-3)),p2=surface.getPointAtLength(Math.min(total,l+3));const dx=p2.x-p1.x,dy=p2.y-p1.y,n=Math.hypot(dx,dy)||1,k=(roadWidth*.48)/n;
       portals.append(el('line',{class:'zt-journey-portal',x1:p.x-dy*k,y1:p.y+dx*k,x2:p.x+dy*k,y2:p.y-dx*k}));}
    }
-   svg.dataset.tunnelCount=String(ranges.length);dirty=false;return true;
+   svg.dataset.tunnelCount=String(ranges.length);svg.dataset.tunnelLengths=ranges.map(([a,b])=>Math.round(b-a)).join(',');dirty=false;return true;
  }
  function draw(){
    raf=0;const rect=page.getBoundingClientRect();if(!rect.height){dirty=true;return}
    if(dirty&&!measure(rect))return;if(!total)return;
-   const natural=innerHeight*.36-rect.top,remaining=Math.max(0,rect.bottom-innerHeight),finish=smooth(clamp(1-remaining/650,0,1));
-   const y=clamp(natural+(end-natural)*finish,start,end);
+   const natural=innerHeight*.36-rect.top,remaining=Math.max(0,rect.bottom-innerHeight),stage=end-235,approach=smooth(clamp(1-remaining/650,0,1));
+   let y=clamp(natural+(stage-natural)*approach,start,stage),finishState='reading';
+   if(remaining<=4){
+     if(exitStart===null)exitStart=performance.now();
+     const t=reduced.matches?1:clamp((performance.now()-exitStart)/1050,0,1);
+     y=stage+(end-stage)*smooth(t);finishState=t>=1?'departed':'driving-out';if(t<1&&!raf)raf=requestAnimationFrame(draw);
+   }else exitStart=null;
    let lo=0,hi=total;for(let i=0;i<18;i++){const n=(lo+hi)/2;if(surface.getPointAtLength(n).y<y)lo=n;else hi=n;}
    const len=(lo+hi)/2,a=surface.getPointAtLength(len),b=surface.getPointAtLength(Math.min(total,len+4)),c=surface.getPointAtLength(Math.max(0,len-4));
    const angle=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+90;
    car.setAttribute('transform','translate('+a.x+' '+a.y+') rotate('+angle+') scale('+scale+')');
    const underground=ranges.some(([a,b])=>len>=a+24*scale&&len<=b-24*scale);
-   car.style.visibility=(natural<start-20||underground)?'hidden':'visible';
-   svg.dataset.inTunnel=String(underground);svg.dataset.journeyProgress=String(y>=end-.1?1:Math.round(len/total*1000)/1000);
+   car.style.visibility=(natural<start-20||underground||finishState==='departed')?'hidden':'visible';
+   svg.dataset.inTunnel=String(underground);svg.dataset.journeyProgress=String(Math.round(len/total*1000)/1000);svg.dataset.finishState=finishState;
  }
  function schedule(measure=false){if(measure)dirty=true;if(!raf)raf=requestAnimationFrame(draw)}
  if('ResizeObserver' in window)new ResizeObserver(()=>schedule(true)).observe(page);
