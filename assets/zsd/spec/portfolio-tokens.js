@@ -277,3 +277,22 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  window.addEventListener('hashchange',()=>schedule(true));page.addEventListener('toggle',()=>schedule(true),true);document.fonts?.ready.then(()=>schedule(true));
  schedule(true);
 })();
+
+/* Keep short Russian prepositions/conjunctions with the following word, including newly shown case copy. */
+(()=>{
+ const page=document.querySelector('#page-moy-zsd .zt-page');if(!page)return;
+ const pre=/(?<![\p{L}\p{N}_-])(в|во|к|ко|с|со|у|о|об|обо|от|ото|до|по|на|за|из|изо|без|для|при|про|над|под|через|перед|и|а|но|или|да|не|ни)[ \t]+(?=[^\s]|$)/giu;
+ const post=/([\p{L}\p{N}])[ \t]+(ли|же|бы|б)(?![\p{L}\p{N}_-])/giu;
+ function format(n){if(n.nodeType!==Node.TEXT_NODE||!n.parentElement||n.parentElement.closest('script,style,svg,textarea,pre,code'))return;
+  const t=n.data.replace(pre,'$1\u00a0').replace(post,'$1\u00a0$2');if(t!==n.data)n.data=t;
+ }
+ function walk(n){if(n.nodeType===Node.TEXT_NODE){format(n);return}if(n.nodeType!==Node.ELEMENT_NODE||n.closest('script,style,svg,textarea,pre,code'))return;const tree=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);while(tree.nextNode())format(tree.currentNode)}
+ walk(page);
+ new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')format(r.target);else for(const n of r.addedNodes)walk(n)}}).observe(page,{subtree:true,childList:true,characterData:true});
+ // Highlight compression only, preserving the original artwork and its alpha channel.
+ if(!page.querySelector('#zt-soft-highlights')){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  svg.innerHTML='<defs><filter id="zt-soft-highlights" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%"><feComponentTransfer><feFuncR type="table" tableValues="0 .25 .50 .72 .88"/><feFuncG type="table" tableValues="0 .25 .50 .72 .88"/><feFuncB type="table" tableValues="0 .25 .50 .72 .88"/></feComponentTransfer></filter></defs>';
+  page.append(svg);
+ }
+})();

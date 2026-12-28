@@ -387,3 +387,7 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 #page-moy-zsd .zt-page .zt-journey-road .zt-journey-car{filter:drop-shadow(0 2px 2px #152b3b30)}
 @media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-journey-road .zt-journey-car{display:none}}
 @media(min-width:1200px){#page-moy-zsd .zt-page .zt-journey-road{left:-44px;width:calc(100% + 88px)}}
+
+/* Editorial typography and gentler highlights on the six case illustrations. */
+@media(min-width:901px){#page-moy-zsd .zt-page .zt-section:has(>.zt-card-grid>.zt-task-card)>.zt-section-header>div{padding-top:5px}}
+#page-moy-zsd .zt-page .zt-task-art,#page-moy-zsd .zt-page .zt-impact-art{filter:url(#zt-soft-highlights)}
