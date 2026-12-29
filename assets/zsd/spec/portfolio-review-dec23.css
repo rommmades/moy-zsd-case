@@ -409,19 +409,23 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 @keyframes zt-road-smoke{0%{opacity:.10;transform:translate(0,4px) scale(.65)}35%{opacity:.8}100%{opacity:0;transform:translate(6px,-17px) scale(1.45)}}
 @media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-journey-stories{display:none}}
 
-/* Responsive road story motion */
-#page-moy-zsd .zt-page .zt-coin-spin{transform-box:fill-box;transform-origin:center;animation:zt-coin-axis 2.8s linear infinite;animation-play-state:paused}
-#page-moy-zsd .zt-page .zt-journey-coin.is-visible .zt-coin-spin{animation-play-state:running}
-@keyframes zt-coin-axis{0%,50%,100%{transform:scaleX(1)}25%,75%{transform:scaleX(.075)}}
+
+/* Thick cylindrical coin: separate front, rim and rear projections. */
+#page-moy-zsd .zt-page .zt-coin-spin,#page-moy-zsd .zt-page .zt-coin-rear,#page-moy-zsd .zt-page .zt-coin-edge{transform-box:fill-box;transform-origin:center;animation-duration:2.8s;animation-timing-function:linear;animation-iteration-count:infinite;animation-play-state:paused}
+#page-moy-zsd .zt-page .zt-coin-spin{animation-name:zt-coin-front-axis}
+#page-moy-zsd .zt-page .zt-coin-rear{animation-name:zt-coin-rear-axis}
+#page-moy-zsd .zt-page .zt-coin-edge{animation-name:zt-coin-rim-axis}
+#page-moy-zsd .zt-page .zt-journey-coin.is-visible :is(.zt-coin-spin,.zt-coin-rear,.zt-coin-edge){animation-play-state:running}
+@keyframes zt-coin-front-axis{0%,50%,100%{transform:translateX(0) scaleX(1)}12.5%,37.5%{transform:translateX(1.45px) scaleX(.72)}25%{transform:translateX(2.05px) scaleX(.055)}62.5%,87.5%{transform:translateX(-1.45px) scaleX(.72)}75%{transform:translateX(-2.05px) scaleX(.055)}}
+@keyframes zt-coin-rear-axis{0%,50%,100%{transform:translateX(0) scaleX(1)}12.5%,37.5%{transform:translateX(-1.45px) scaleX(.72)}25%{transform:translateX(-2.05px) scaleX(.055)}62.5%,87.5%{transform:translateX(1.45px) scaleX(.72)}75%{transform:translateX(2.05px) scaleX(.055)}}
+@keyframes zt-coin-rim-axis{0%,50%,100%{transform:scaleX(.08)}12.5%,37.5%,62.5%,87.5%{transform:scaleX(.72)}25%,75%{transform:scaleX(1)}}
 #page-moy-zsd .zt-page .zt-breakdown-lights{opacity:.25;animation:zt-hazard-flash 1.18s steps(1,end) infinite;animation-play-state:paused}
 #page-moy-zsd .zt-page .zt-journey-breakdown.is-visible .zt-breakdown-lights{animation-play-state:running}
 @keyframes zt-hazard-flash{0%,100%{opacity:1}50%{opacity:.12}}
-#page-moy-zsd .zt-page .zt-fork-surface{stroke:var(--journey-surface);fill:none}
-#page-moy-zsd .zt-page .zt-fork-dash{stroke:var(--journey-dash);stroke-width:1.1;stroke-dasharray:7 10;fill:none}
-#page-moy-zsd .zt-page .zt-direction-plate{fill:#a7b8c1;stroke:#8fa4ae;stroke-width:.45;transition:fill .2s,stroke .2s}
-#page-moy-zsd .zt-page .zt-direction-arrow{stroke:#fff;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#page-moy-zsd .zt-page .zt-road-directions.is-lit .zt-direction-chosen .zt-direction-plate{fill:#00adbb;stroke:#0094a3}
-#page-moy-zsd .zt-page .zt-road-directions.is-lit .zt-direction-alt .zt-direction-plate{fill:#b4c2c9}
-#page-moy-zsd .zt-page .zt-board-led{opacity:.12;transition:opacity .2s}
-#page-moy-zsd .zt-page .zt-road-board.is-lit .zt-board-led{opacity:1;filter:drop-shadow(0 0 1px #f4bc5680)}
-@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-road-fork{display:none}}
+#page-moy-zsd .zt-page .zt-toll-sign-plate{fill:#8ca0a8;stroke:#738a94;stroke-width:.65;transition:fill .24s,stroke .24s}
+#page-moy-zsd .zt-page .zt-toll-car-icon,#page-moy-zsd .zt-page .zt-toll-radio{stroke:#f2f7f8;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke .24s}
+#page-moy-zsd .zt-page .zt-toll-paid-check{opacity:0;transition:opacity .2s}
+#page-moy-zsd .zt-page .zt-toll-gate.is-paid .zt-toll-sign-plate{fill:#00ab98;stroke:#008d82;filter:drop-shadow(0 0 2px #00ab9838)}
+#page-moy-zsd .zt-page .zt-toll-gate.is-paid :is(.zt-toll-car-icon,.zt-toll-radio){stroke:#143e40}
+#page-moy-zsd .zt-page .zt-toll-gate.is-paid .zt-toll-paid-check{opacity:1}
+@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-toll-gate{display:none}}
