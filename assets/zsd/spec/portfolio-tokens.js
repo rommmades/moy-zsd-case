@@ -250,11 +250,11 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  hazard.append(el('path',{d:'M 0 -6 L 6.2 4.5 H -6.2 Z',fill:'none',stroke:'#9a613d','stroke-opacity':.17,'stroke-width':2.1,transform:'translate(.45 .9)','stroke-linejoin':'round'}),el('path',{d:'M 0 -6 L 6.2 4.5 H -6.2 Z M 0 -2.2 L -2.9 2.6 H 2.9 Z',style:'fill:#d66f52','fill-rule':'evenodd','stroke-linejoin':'round'}),el('path',{d:'M -4.55 3.65 L 0 -4.5 L 4.55 3.65',fill:'none',stroke:'#f6b194','stroke-width':.55,'stroke-linejoin':'round'}));park.append(hazard);
  const smoke=el('g',{class:'zt-breakdown-smoke',transform:'translate(0 -18)'});for(const [x,y,r,delay] of [[-2,-3,8,0],[3,-11,10,-.9],[-4,-20,12,-1.8]])smoke.append(el('circle',{class:'zt-smoke-puff',cx:x,cy:y,r,fill:'url(#zt-smoke-haze)',style:'animation-delay:'+delay+'s'}));park.append(smoke);
  const gate=el('g',{class:'zt-toll-gate','aria-hidden':'true'});
- // Two lane signs on one overhead frame. The green sign is centred over the driving lane.
- const supports=el('g',{class:'zt-toll-supports'});supports.append(el('rect',{x:-54,y:-2,width:73,height:8,rx:2,fill:'#9aabb340',transform:'translate(1.5 3.5)'}),el('rect',{x:-53,y:-4,width:71,height:8,rx:1.5,fill:'#c6d3d9',stroke:'#9daeb7','stroke-width':.5}),el('path',{d:'M -52 -3 L -46 3 L -40 -3 L -34 3 L -28 -3 L -22 3 L -16 -3 L -10 3 L -4 -3 L 2 3 L 8 -3 L 14 3 L 17 -3',stroke:'#8fa3ae','stroke-width':.7}));
+ // Two lane signs on one overhead frame, symmetric about the road centreline.
+ const supports=el('g',{class:'zt-toll-supports',transform:'translate(17.5 0)'});supports.append(el('rect',{x:-54,y:-2,width:73,height:8,rx:2,fill:'#9aabb340',transform:'translate(1.5 3.5)'}),el('rect',{x:-53,y:-4,width:71,height:8,rx:1.5,fill:'#c6d3d9',stroke:'#9daeb7','stroke-width':.5}),el('path',{d:'M -52 -3 L -46 3 L -40 -3 L -34 3 L -28 -3 L -22 3 L -16 -3 L -10 3 L -4 -3 L 2 3 L 8 -3 L 14 3 L 17 -3',stroke:'#8fa3ae','stroke-width':.7}));
  for(const x of [-52,17])supports.append(el('rect',{x:x-2.5,y:-7,width:5,height:14,rx:1.5,fill:'#a9bac2',stroke:'#91a4af','stroke-width':.5}));gate.append(supports);
- const gateSign=el('g',{class:'zt-toll-sign zt-toll-sign--transponder'});gateSign.append(el('rect',{x:-15,y:-15,width:30,height:30,rx:2.2,class:'zt-toll-sign-plate'}),el('rect',{x:-13.7,y:-13.7,width:27.4,height:27.4,rx:1.5,fill:'none',stroke:'#143b37','stroke-opacity':.42,'stroke-width':.65}));
- const cashSign=el('g',{class:'zt-toll-sign zt-toll-sign--cash',transform:'translate(-34 0)'});
+ const gateSign=el('g',{class:'zt-toll-sign zt-toll-sign--transponder',transform:'translate(17 0)'});gateSign.append(el('rect',{x:-15,y:-15,width:30,height:30,rx:2.2,class:'zt-toll-sign-plate'}),el('rect',{x:-13.7,y:-13.7,width:27.4,height:27.4,rx:1.5,fill:'none',stroke:'#143b37','stroke-opacity':.42,'stroke-width':.65}));
+ const cashSign=el('g',{class:'zt-toll-sign zt-toll-sign--cash',transform:'translate(-17 0)'});
  cashSign.append(el('rect',{x:-15,y:-15,width:30,height:30,rx:2.2,class:'zt-toll-cash-plate'}),el('rect',{x:-13.7,y:-13.7,width:27.4,height:27.4,rx:1.5,fill:'none',stroke:'#684609','stroke-opacity':.36,'stroke-width':.65}));
  // Cash: two offset banknotes and a coin. The same solid icon weight as the transponder sign.
  cashSign.append(el('rect',{x:-10.8,y:-8.3,width:20,height:12.4,rx:1.4,fill:'#795417',transform:'rotate(-10)'}),el('rect',{x:-11,y:-5.8,width:20,height:12.4,rx:1.4,fill:'#624310',stroke:'#f1c55b','stroke-width':.7}),el('rect',{x:-8.5,y:-3.5,width:15,height:7.8,rx:.8,fill:'#f1c55b'}),el('circle',{cx:-1,cy:.4,r:2.8,fill:'#624310'}),el('path',{d:'M -7.8 -3.5 v1.7 h-1 M 5.7 4.3 v-1.7 h1',fill:'none',stroke:'#624310','stroke-width':.9,'stroke-linecap':'round'}),el('circle',{cx:7.3,cy:6.2,r:5,fill:'#624310',stroke:'#f1c55b','stroke-width':.8}),el('circle',{cx:7.3,cy:6.2,r:3.3,fill:'none',stroke:'#f1c55b','stroke-width':.7}));
@@ -282,7 +282,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    const narrow=w<=720,margin=extend?-20:narrow?10:13;scale=(narrow?.64:w<950?.82:1)*.9;
    const hero=page.querySelector('.zt-hero').getBoundingClientRect(),context=page.querySelector('#zsd-context').getBoundingClientRect(),discovery=page.querySelector('#zsd-discovery').getBoundingClientRect();
    start=Math.max(0,hero.bottom-rect.top-Math.min(220,hero.height*.45));end=h+48;
-   const left=margin,right=w-margin,span=right-left;
+   const left=margin,right=w-(extend?-8:narrow?23:33),span=right-left;
    const x0=hero.right-rect.left-Math.min(55,hero.width*.1),preY=Math.max(start+Math.abs(x0-right)*2.5,context.top-rect.top-26),y0=Math.max(preY+50,discovery.bottom-rect.top+22);
    routeSamples=[];sampleLength=0;pushPoint(x0,start);
    let d='M '+x0+' '+start;
@@ -418,8 +418,8 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    const loGate=atLenY(Math.max(preY,gapStart-35)),hiGate=atLenY(Math.min(y0,gapEnd+25));
    for(let l=loGate;l<=hiGate;l+=4){
      const p=pointAt(l);if(ranges.some(([a,b])=>l>a-30*scale&&l<b+30*scale))continue;
-     const gs=Math.min(scale,(w+extend-p.x-1)/19,(p.x+extend-1)/55);if(gs<.36)continue;
-     if(!free({x:p.x-17*gs,y:p.y},40*gs,19*gs))continue;
+     const gs=Math.min(scale,(w+extend-p.x-2)/38,(p.x+extend-2)/38);if(gs<.36)continue;
+     if(!free(p,40*gs,19*gs))continue;
      const score=Math.abs(p.y-preferredGate);if(!toll||score<toll.score)toll={l,p,gs,score};
    }
    gateL=toll?.l??null;gate.style.display=toll?'':'none';
