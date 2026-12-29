@@ -180,3 +180,5 @@ html[data-theme=dark] #page-moy-zsd .zt-evidence-stars{color:#efb570}
 #page-moy-zsd .zt-evidence-body{padding:0 20px 20px}
 @media(max-width:720px){#page-moy-zsd .zt-evidence-body{padding:0 12px 12px}}
 #page-moy-zsd .zt-quote-disclosure:not([open])>.zt-evidence-body{display:none}
+
+#page-moy-zsd .zt-fleet-mark[visibility='visible']>.zt-fleet-label-matte{animation:zt-fleet-show-callout 180ms ease-out both}@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-fleet-mark[visibility='visible']>.zt-fleet-label-matte{animation:none}}
