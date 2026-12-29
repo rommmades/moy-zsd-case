@@ -182,3 +182,6 @@ html[data-theme=dark] #page-moy-zsd .zt-evidence-stars{color:#efb570}
 #page-moy-zsd .zt-quote-disclosure:not([open])>.zt-evidence-body{display:none}
 
 #page-moy-zsd .zt-fleet-mark[visibility='visible']>.zt-fleet-label-matte{animation:zt-fleet-show-callout 180ms ease-out both}@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-fleet-mark[visibility='visible']>.zt-fleet-label-matte{animation:none}}
+
+/* Case callouts use the same 10% turquoise tint as the approved Figma reference. */
+#page-moy-zsd .zt-fleet-label-matte{fill:color-mix(in srgb,#00aebf 10%,var(--paper))}
