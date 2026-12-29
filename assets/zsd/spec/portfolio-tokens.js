@@ -204,26 +204,55 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  const stories=el('g',{class:'zt-journey-stories','aria-hidden':'true'}),coin=el('g',{class:'zt-journey-coin'}),burst=el('g',{class:'zt-journey-coin-burst'}),park=el('g',{class:'zt-journey-breakdown'});
  const gold=el('linearGradient',{id:'zt-coin-gold',x1:'0%',y1:'0%',x2:'100%',y2:'100%'});for(const [offset,color] of [[0,'#fff1b4'],[.42,'#e9b955'],[1,'#bd8430']])gold.append(el('stop',{offset,'stop-color':color}));
  const haze=el('radialGradient',{id:'zt-smoke-haze'});haze.append(el('stop',{offset:0,'stop-color':'#7c8b96','stop-opacity':.65}),el('stop',{offset:.48,'stop-color':'#a0adb6','stop-opacity':.4}),el('stop',{offset:1,'stop-color':'#a0adb6','stop-opacity':0}));defs.append(gold,haze);
- coin.append(el('circle',{r:10.7,cy:1,fill:'#9d6a2380'}),el('circle',{r:10.4,fill:'url(#zt-coin-gold)',stroke:'#dca640','stroke-width':.6}),el('circle',{r:8,fill:'none',stroke:'#fff1bf','stroke-width':.85}));
- const ruble=el('text',{x:0,y:4.2,'text-anchor':'middle','font-size':12,'font-family':'Manrope, Arial, sans-serif','font-weight':800,fill:'#91611f'});ruble.textContent='\u20bd';coin.append(ruble);
- const coinSpin=el('g',{class:'zt-coin-spin'});while(coin.firstChild)coinSpin.append(coin.firstChild);
- const edgeGold=el('linearGradient',{id:'zt-coin-edge-gold',x1:'0%',x2:'100%',y1:'0%',y2:'0%'});for(const [offset,color] of [[0,'#99631e'],[.25,'#d99e3b'],[.53,'#f8cc6d'],[.8,'#bd8730'],[1,'#99631e']])edgeGold.append(el('stop',{offset,'stop-color':color}));defs.append(edgeGold);
- const rear=el('g',{class:'zt-coin-rear'});rear.append(el('circle',{r:10.4,fill:'url(#zt-coin-edge-gold)',stroke:'#b4792b','stroke-width':.7}));
- const edge=el('g',{class:'zt-coin-edge'});edge.append(el('rect',{x:-2.1,y:-10.4,width:4.2,height:20.8,rx:1.25,fill:'url(#zt-coin-edge-gold)',stroke:'#b2792b','stroke-width':.35}));for(let y=-8.5;y<9;y+=2.15)edge.append(el('line',{x1:-1.8,x2:1.8,y1:y,y2:y,stroke:'#97651e','stroke-opacity':.55,'stroke-width':.45}));coin.append(rear,edge,coinSpin);
+ const edgeGold=el('linearGradient',{id:'zt-coin-edge-gold',x1:'0%',x2:'100%',y1:'0%',y2:'0%'});
+ for(const [offset,color] of [[0,'#a46b22'],[.2,'#d9a13d'],[.5,'#f5cd78'],[.78,'#c48c32'],[1,'#9c621d']])edgeGold.append(el('stop',{offset,'stop-color':color}));defs.append(edgeGold);
+ // A single, opaque projection of a closed cylinder. The rim is the convex hull
+ // of both circular faces, not a detached third plane.
+ const rim=el('path',{class:'zt-coin-cylinder',style:'fill:url(#zt-coin-edge-gold)',stroke:'#a9762a','stroke-width':.38});
+ const grooves=el('g',{class:'zt-coin-grooves'}),grooveLines=[];
+ for(let y=-9.6;y<=9.7;y+=1.6){const line=el('line',{stroke:'#95611f','stroke-opacity':.7,'stroke-width':.5,'stroke-linecap':'round'});grooves.append(line);grooveLines.push([y,line]);}
+ const face=el('g',{class:'zt-coin-face'});
+ face.append(el('circle',{r:10.4,fill:'url(#zt-coin-gold)',stroke:'#d3a349','stroke-width':.58}),el('circle',{r:8,fill:'none',stroke:'#fff1bf','stroke-width':.85}));
+ const ruble=el('text',{x:0,y:4.2,'text-anchor':'middle','font-size':12,'font-family':'Manrope, Arial, sans-serif','font-weight':800,fill:'#91611f'});ruble.textContent='\u20bd';face.append(ruble);coin.append(rim,grooves,face);
+ let coinFrame=0,coinTime=0,coinLast=0;
+ function projectCoin(theta){
+   const R=10.4,half=2.45,s=Math.sin(theta),c=Math.cos(theta),rx=Math.max(.001,R*Math.abs(c)),offset=half*s,h=Math.abs(offset),near=(c>=0?1:-1)*offset,side=near>=0?-1:1;
+   rim.setAttribute('d','M '+(-h)+' '+(-R)+' H '+h+' A '+rx+' '+R+' 0 0 1 '+h+' '+R+' H '+(-h)+' A '+rx+' '+R+' 0 0 1 '+(-h)+' '+(-R)+' Z');
+   for(const [y,line] of grooveLines){const q=side*Math.sqrt(Math.max(0,1-y*y/(R*R)))*rx;line.setAttribute('x1',(-h+q).toFixed(3));line.setAttribute('x2',(h+q).toFixed(3));line.setAttribute('y1',y);line.setAttribute('y2',y);}
+   grooves.setAttribute('opacity',Math.min(1,h/.8));
+   face.setAttribute('transform','translate('+near+' 0) scale('+Math.abs(c)+' 1)');
+   face.setAttribute('visibility',rx<.15?'hidden':'visible');coin.dataset.edgeWidth=(2*h).toFixed(3);coin.dataset.faceWidth=(2*rx).toFixed(3);
+ }
+ function spinCoin(now){coinFrame=0;if(!coin.classList.contains('is-visible')||document.hidden||reduced.matches){coinLast=0;return;}if(coinLast)coinTime+=Math.min(now-coinLast,60);coinLast=now;projectCoin(coinTime/2800*Math.PI*2);coinFrame=requestAnimationFrame(spinCoin);}
+ projectCoin(0);
  burst.append(el('circle',{r:11,fill:'none',stroke:'#dca640','stroke-width':1.6}),el('circle',{r:16,fill:'none',stroke:'#dca640','stroke-opacity':.4,'stroke-width':.8}));
  park.append(el('image',{class:'zt-breakdown-car',href:'assets/zsd/spec/zsd-journey-car.png?v=1',x:-12,y:-24,width:24,height:48,preserveAspectRatio:'xMidYMid meet'}));
- const lights=el('g',{class:'zt-breakdown-lights'});for(const [x,y] of [[-8.2,-19],[8.2,-19],[-8.2,19],[8.2,19]]){lights.append(el('circle',{cx:x,cy:y,r:3.5,fill:'#ffb43b','fill-opacity':.28}),el('circle',{cx:x,cy:y,r:1.65,fill:'#ffc24c',stroke:'#fff0a8','stroke-width':.3}));}park.append(lights);
- const hazard=el('g',{transform:'translate(0 36)'});hazard.append(el('polygon',{points:'0,-5 5,4 -5,4',fill:'var(--paper)',stroke:'#c97a56','stroke-width':1.6,'stroke-linejoin':'round'}),el('path',{d:'M 0 -1 V 1',stroke:'#c97a56','stroke-width':1.1}));park.append(hazard);
+ const lights=el('g',{class:'zt-breakdown-lights'});
+ // Hazard lamps follow the bumper geometry. Each beam has a crisp origin
+ // along the lamp edge and fades outwards, never through the car body.
+ {
+   const g=el('radialGradient',{id:'zt-hazard-rear',gradientUnits:'userSpaceOnUse',cx:0,cy:0,r:1,gradientTransform:'translate(0 .15) scale(5.8 11.5)'});
+   for(const [offset,opacity] of [[0,.84],[.22,.60],[.58,.15],[1,0]])g.append(el('stop',{offset,'stop-color':'#ffb43b','stop-opacity':opacity}));defs.append(g);
+ }
+ for(const direction of [-1,1])for(const side of [-1,1]){
+   const x=side*8.05,y=direction*19.2;
+   const beam=el('g',{transform:'translate('+x+' '+y+') scale(1 '+direction+')'});
+   beam.append(el('path',{d:'M -2.2 0 H 2.2 Q 6.7 5 6.3 11.5 H -6.3 Q -6.7 5 -2.2 0 Z',style:'fill:url(#zt-hazard-rear)'}),el('path',{d:'M -2.5 0 Q -2.5 .85 -1.5 1.1 H 1.5 Q 2.5 .85 2.5 0 Z',style:'fill:#ffc24c',stroke:'#ffd98a','stroke-width':.3}));
+   lights.append(beam);
+ }park.append(lights);
+ // Reflective warning triangle: clear centre and red rim.
+ const hazard=el('g',{class:'zt-breakdown-warning'});
+ hazard.append(el('path',{d:'M 0 -6 L 6.2 4.5 H -6.2 Z',fill:'none',stroke:'#9a613d','stroke-opacity':.17,'stroke-width':2.1,transform:'translate(.45 .9)','stroke-linejoin':'round'}),el('path',{d:'M 0 -6 L 6.2 4.5 H -6.2 Z M 0 -2.2 L -2.9 2.6 H 2.9 Z',style:'fill:#d66f52','fill-rule':'evenodd','stroke-linejoin':'round'}),el('path',{d:'M -4.55 3.65 L 0 -4.5 L 4.55 3.65',fill:'none',stroke:'#f6b194','stroke-width':.55,'stroke-linejoin':'round'}));park.append(hazard);
  const smoke=el('g',{class:'zt-breakdown-smoke',transform:'translate(0 -18)'});for(const [x,y,r,delay] of [[-2,-3,8,0],[3,-11,10,-.9],[-4,-20,12,-1.8]])smoke.append(el('circle',{class:'zt-smoke-puff',cx:x,cy:y,r,fill:'url(#zt-smoke-haze)',style:'animation-delay:'+delay+'s'}));park.append(smoke);
  const gate=el('g',{class:'zt-toll-gate','aria-hidden':'true'});
  const supports=el('g',{class:'zt-toll-supports'});supports.append(el('rect',{x:-26,y:-2,width:52,height:8,rx:2,fill:'#9aabb340','transform':'translate(1.5 3.5)'}),el('rect',{x:-25,y:-4,width:50,height:8,rx:1.5,fill:'#c6d3d9',stroke:'#9daeb7','stroke-width':.5}),el('path',{d:'M -24 -3 L -18 3 L -12 -3 L -6 3 L 0 -3 L 6 3 L 12 -3 L 18 3 L 24 -3',stroke:'#8fa3ae','stroke-width':.7}));for(const x of [-24,24])supports.append(el('rect',{x:x-3,y:-7,width:6,height:14,rx:1.5,fill:'#a9bac2',stroke:'#91a4af','stroke-width':.5}));gate.append(supports);
  const gateSign=el('g',{class:'zt-toll-sign'});gateSign.append(el('rect',{x:-15,y:-15,width:30,height:30,rx:2.2,class:'zt-toll-sign-plate'}),el('rect',{x:-13.7,y:-13.7,width:27.4,height:27.4,rx:1.5,fill:'none',stroke:'#143b37','stroke-opacity':.42,'stroke-width':.65}));
  // Solid front-view car and three contactless-wave arcs, as on the road sign.
  const roadGlyph=el('g',{transform:'translate(-15 -15)'});
- const carGlyph='M 4.8 14.4 L 6.6 10 Q 7.2 8.8 8.6 8.8 H 16.1 Q 17.6 8.8 18.2 10 L 20 14.3 Q 21.5 14.8 21.5 16.2 V 21.1 Q 21.5 21.9 20.5 21.9 H 19.9 V 24.5 Q 19.9 25.2 19.1 25.2 H 17.4 Q 16.6 25.2 16.6 24.5 V 21.9 H 8 V 24.5 Q 8 25.2 7.2 25.2 H 5.5 Q 4.7 25.2 4.7 24.5 V 21.9 H 4 Q 3 21.9 3 21.1 V 16.2 Q 3 14.8 4.8 14.4 Z M 8.2 10.5 H 16.5 L 18 14.2 H 6.7 Z M 5 16.8 Q 5 16.2 5.7 16.2 H 8.6 Q 9.3 16.2 9.3 16.9 V 18 H 5 Z M 15.4 16.9 Q 15.4 16.2 16.1 16.2 H 19 Q 19.7 16.2 19.7 16.8 V 18 H 15.4 Z';
- const carShape=el('path',{d:carGlyph,class:'zt-toll-car-solid','fill-rule':'evenodd'});
+ const carGlyph='M 4.8 14.4 L 6.6 10 Q 7.2 8.8 8.6 8.8 H 16.1 Q 17.6 8.8 18.2 10 L 20 14.3 Q 21.5 14.8 21.5 16.2 V 21.1 Q 21.5 21.9 20.5 21.9 H 19.9 V 23.6 Q 19.9 24.3 19.1 24.3 H 17.4 Q 16.6 24.3 16.6 23.6 V 21.9 H 8 V 23.6 Q 8 24.3 7.2 24.3 H 5.5 Q 4.7 24.3 4.7 23.6 V 21.9 H 4 Q 3 21.9 3 21.1 V 16.2 Q 3 14.8 4.8 14.4 Z M 8.2 10.5 H 16.5 L 18 14.2 H 6.7 Z M 5 16.8 Q 5 16.2 5.7 16.2 H 8.6 Q 9.3 16.2 9.3 16.9 V 18 H 5 Z M 15.4 16.9 Q 15.4 16.2 16.1 16.2 H 19 Q 19.7 16.2 19.7 16.8 V 18 H 15.4 Z';
+ const carShape=el('path',{d:carGlyph,class:'zt-toll-car-solid','fill-rule':'evenodd',transform:'translate(.75 4.1) scale(.87 .87)'});
  roadGlyph.append(carShape,el('path',{d:'M 18.8 4.5 A 8.8 8.8 0 0 1 27.5 13.3 M 18.8 7.4 A 5.9 5.9 0 0 1 24.7 13.3 M 18.8 10.4 A 2.9 2.9 0 0 1 21.7 13.3',class:'zt-toll-radio','stroke-width':1.6,'stroke-linecap':'round'}));gateSign.append(roadGlyph);
- const gateCheck=el('g',{class:'zt-toll-paid-check',transform:'translate(15 -15)'});gateCheck.append(el('circle',{r:4.5,fill:'#16a882',stroke:'var(--paper)','stroke-width':.9}),el('path',{d:'M -2 0 L -.5 1.5 L 2 -1.4',stroke:'#fff','stroke-width':1.2}));gateSign.append(gateCheck);gate.append(gateSign);
+ gate.append(gateSign);
  stories.append(park,coin,burst);svg.append(stories);let coinL=null,parkL=null,coinPoint=null,parkPoint=null,gateL=null;
  const carLayer=el('g',{mask:'url(#zt-journey-underground)'}),car=el('g',{class:'zt-journey-car'});
  car.append(el('image',{href:'assets/zsd/spec/zsd-journey-car.png?v=1',x:-12,y:-24,width:24,height:48,preserveAspectRatio:'xMidYMid meet'}));carLayer.append(car);svg.append(carLayer,gate);page.append(svg);
@@ -354,7 +383,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
          const off=roadWidth*.5+15*scale+(narrow?2:5),q={x:p.x+side*dy/mag*off,y:p.y-side*dx/mag*off};
          if(q.x<(-extend+14*scale)||q.x>(w+extend-14*scale)||!free(q,narrow?15*scale:32*scale,32*scale))continue;
          const hood={x:q.x+dx/mag*34*scale,y:q.y+dy/mag*34*scale};if(!free(hood,(narrow?12:15)*scale))continue;
-         const score=Math.abs(p.y-preferred)+(side===1?2:0);if(!best||score<best.score)best={l,p:q,angle:angle+side*13,score};
+         const score=Math.abs(p.y-preferred)+(side===1?2:0);if(!best||score<best.score)best={l,p:q,angle:angle+side*13,side,score};
        }
      }return best;
    }
@@ -362,7 +391,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    coinL=saving?.l??null;coinPoint=saving?.p??null;parkL=breakdown?.l??null;parkPoint=breakdown?.p??null;
    coin.style.display=saving?'':'none';burst.style.display=saving?'':'none';park.style.display=breakdown?'':'none';
    if(saving)coin.setAttribute('transform','translate('+saving.p.x+' '+saving.p.y+') scale('+scale+')');
-   if(breakdown)park.setAttribute('transform','translate('+breakdown.p.x+' '+breakdown.p.y+') rotate('+breakdown.angle+') scale('+scale+')');
+   if(breakdown){park.setAttribute('transform','translate('+breakdown.p.x+' '+breakdown.p.y+') rotate('+breakdown.angle+') scale('+scale+')');hazard.setAttribute('transform','translate('+(breakdown.side*15)+' 34) rotate('+(-breakdown.side*19)+')');}
    const toll=placeStory('#zsd-route',false,true)||placeStory('#zsd-route',false);
    gateL=toll?.l??null;gate.style.display=toll?'':'none';
    if(toll){const angle=((toll.angle+90)%180+180)%180-90;gate.setAttribute('transform','translate('+toll.p.x+' '+toll.p.y+') rotate('+angle+') scale('+scale+')');}
@@ -390,7 +419,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
      burst.setAttribute('transform','translate('+coinPoint.x+' '+coinPoint.y+') scale('+scale*(.75+1.1*glint)+')');burst.setAttribute('opacity',String(glint>0&&glint<1?(1-glint)*.66:0));
      svg.dataset.coinState=t===0?'available':t===1?'collected':'collecting';
    }
-   coin.classList.toggle('is-visible',!!coinPoint&&coinPoint.y+rect.top>-80&&coinPoint.y+rect.top<innerHeight+80&&len<coinL);
+   coin.classList.toggle('is-visible',!!coinPoint&&coinPoint.y+rect.top>-80&&coinPoint.y+rect.top<innerHeight+80&&len<coinL);if(coin.classList.contains('is-visible')&&!coinFrame&&!reduced.matches){coinLast=0;coinFrame=requestAnimationFrame(spinCoin);}
    if(gateL!==null){
      // The transponder confirms payment only once the rear of the car is past the gantry.
      const paid=len>=gateL+24*scale;gate.classList.toggle('is-paid',paid);svg.dataset.paymentState=paid?'paid':'waiting';
