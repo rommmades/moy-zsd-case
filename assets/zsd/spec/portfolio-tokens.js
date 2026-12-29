@@ -196,7 +196,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    const g=el('linearGradient',{id:'zt-journey-shadow-'+(entry?'entry':'exit'),x1:'0%',y1:entry?'0%':'100%',x2:'0%',y2:entry?'100%':'0%'});
    g.append(el('stop',{offset:'0%','stop-color':'var(--ink-soft)','stop-opacity':0}),el('stop',{offset:'100%','stop-color':'var(--ink-soft)','stop-opacity':.10}));defs.append(g);
  }svg.append(defs);
- const junction=el('g',{class:'zt-journey-junction'}),branchMask=el('mask',{id:'zt-junction-fade',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse'}),branchGrad=el('linearGradient',{id:'zt-junction-gradient',gradientUnits:'userSpaceOnUse'}),branchMaskRect=el('rect',{fill:'url(#zt-junction-gradient)'});
+ const junction=el('g',{class:'zt-journey-junction',mask:'url(#zt-journey-underground)'}),branchMask=el('mask',{id:'zt-junction-fade',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse'}),branchGrad=el('linearGradient',{id:'zt-junction-gradient',gradientUnits:'userSpaceOnUse'}),branchMaskRect=el('rect',{fill:'url(#zt-junction-gradient)'});
  for(const [offset,opacity] of [[0,0],[.14,1],[.84,1],[1,0]])branchGrad.append(el('stop',{offset,'stop-color':'white','stop-opacity':opacity}));
  branchMask.append(branchMaskRect);defs.append(branchGrad,branchMask);svg.append(junction);
  const surface=el('path',{class:'zt-journey-surface'}),dash=el('path',{class:'zt-journey-dash'}),aboveGround=el('g',{mask:'url(#zt-journey-underground)'});aboveGround.append(surface,dash);svg.append(aboveGround);
@@ -258,6 +258,33 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
      const unit=(x,y)=>{const len=Math.hypot(x,y)||1;return {x:x/len,y:y/len}};
      const crossUnit=unit(1,crossSlope);
      const run=(p,v,l)=>({x:p.x+v.x*l,y:p.y+v.y*l});
+     const tangentY=y=>{const a=atY(y-4),b=atY(y+4);return unit(b.x-a.x,b.y-a.y)};
+     // Model an acceleration/deceleration taper, not a stroke that simply intersects
+     // another stroke. The first/last portions run nearly parallel to the road.
+     function withMergeLanes(d,arm){
+       const parts=d.match(/[MC]|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi);if(!parts||parts[0]!=='M')return d;
+       const A={x:+parts[1],y:+parts[2]},C={x:+parts[4],y:+parts[5]},dir=Math.sign(C.y-A.y)||1;
+       const t=tangentY(A.y),side={x:arm*t.y,y:-arm*t.x};
+       const room=dir>0?A.y-(T-H*.59):(T+H*1.74)-A.y;
+       const len=Math.min(roadWidth*4.1,H*.36,Math.max(0,room));
+       let pre='M '+xy(A);
+       if(len>8){
+         const M=atY(A.y-dir*len),m=tangentY(M.y),shift=Math.min(roadWidth*.49,len*.18),S=run(A,side,shift);
+         const a=run(M,m,dir*len*.43),b=run(S,t,-dir*len*.43);
+         pre='M '+xy(M)+' C '+xy(a)+' '+xy(b)+' '+xy(S);
+         const CS=run(C,side,shift);parts[4]=CS.x;parts[5]=CS.y;
+       }
+       const n=parts.length,B={x:+parts[n-2],y:+parts[n-1]},D={x:+parts[n-4],y:+parts[n-3]},prior={x:+parts[n-6],y:+parts[n-5]};
+       const direct=unit(B.x-D.x,B.y-D.y),normal={x:-crossUnit.y,y:crossUnit.x},polarity=Math.sign((prior.x-B.x)*normal.x+(prior.y-B.y)*normal.y)||1;
+       const destX=direct.x>0?V.x:U.x,maxX=Math.abs(destX-B.x)/Math.max(.01,Math.abs(direct.x));
+       const tailLen=Math.min(branchWidth*4.4,H*.29,Math.max(0,maxX-branchWidth*.6));let post='';
+       if(tailLen>8){
+         const off=Math.min(branchWidth*.49,tailLen*.18),S=run(B,normal,polarity*off),DS=run(D,normal,polarity*off),E=run(B,direct,tailLen);
+         parts[n-4]=DS.x;parts[n-3]=DS.y;parts[n-2]=S.x;parts[n-1]=S.y;
+         post=' C '+xy(run(S,direct,tailLen*.43))+' '+xy(run(E,direct,-tailLen*.43))+' '+xy(E);
+       }
+       return pre+' '+parts.slice(3).join(' ')+post;
+     }
      // The outer connectors surround two inner loop ramps.
      // Endpoints share the exact road tangent, avoiding abrupt Y/T intersections.
      for(const [side,arm,order] of [[-1,-1,0],[-1,1,1],[1,-1,1],[1,1,0]]){
@@ -276,7 +303,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
          C=run(A,toward,H*.14);D=run(B,outward,-Math.min(W*.15,H*.31));
          ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(P,v,-W*.12))+' '+xy(P)+' C '+xy(run(P,v,W*.10))+' '+xy(D)+' '+xy(B);
        }else if(side===1&&arm===-1){
-         const P={x:L+W*.18,y:T+H*.98},v=unit(-.7,-1),k=Math.min(W*.16,H*.34);
+         const P={x:L+W*.15,y:T+H*1.11},v=unit(-.7,-1),k=Math.min(W*.16,H*.34);
          const Q={x:A.x-W*.05,y:A.y-H*.28},q=unit(-.57,-.82),j=H*.115;
          C=run(A,toward,H*.135);D=run(B,outward,-Math.min(W*.22,H*.47));
          ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(Q,q,-j))+' '+xy(Q)+' C '+xy(run(Q,q,H*.26))+' '+xy(run(P,v,-k))+' '+xy(P)+' C '+xy(run(P,v,k))+' '+xy(D)+' '+xy(B);
@@ -285,7 +312,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
          C=run(A,toward,H*.32);D=run(B,outward,-Math.min(available*.20,H*.15));
          ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(P,v,-k))+' '+xy(P)+' C '+xy(run(P,v,k))+' '+xy(D)+' '+xy(B);
        }
-       road(ramp,rampWidth,false,'ramp');
+       road(withMergeLanes(ramp,arm),rampWidth,true,'ramp');
      }
      // Loop connectors occupy the broad left-hand side, like the supplied plan.
      // Each starts along the main alignment and ends tangentially on the diagonal.
@@ -302,7 +329,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
          const arc='M '+xy(A)+' C '+xy(run(A,away,k*ry))+' '+xy({x:P.x+k*rx,y:P.y})+' '+xy(P)
            +' C '+xy({x:P.x-k*rx,y:P.y})+' '+xy({x:Q.x,y:Q.y+side*k*ry})+' '+xy(Q)
            +' C '+xy(run(Q,qdir,Math.min(ry*.82,Math.hypot(B.x-Q.x,B.y-Q.y)*.52)))+' '+xy(run(B,towardCross,-lastHandle))+' '+xy(B);
-         road(arc,rampWidth,false,'loop');
+         road(withMergeLanes(arc,-1),rampWidth,true,'loop');
        }
      }
      svg.dataset.junctionTop=String(Math.round(atY(T).x-L));svg.dataset.junctionBottom=String(Math.round(atY(T+H).x-L));
