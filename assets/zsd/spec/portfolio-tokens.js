@@ -11,10 +11,12 @@ movie.addEventListener('error',()=>{hero.classList.remove('zt-native-ready');uiC
 
 const videos=[...page.querySelectorAll('[data-zt-video]')].map(v=>({v,button:v.closest('figure').querySelector('.zt-film-control'),inside:false,manual:false}));
 function drawVideo(o){syncPlayback(o.v,o.button);}
-function playVideo(o,force=false){if(!visible()||(!force&&(!o.inside||o.manual||reduced.matches)))return;if(!o.v.getAttribute('src'))o.v.src=o.v.dataset.ztVideo;o.v.muted=true;o.v.play().then(()=>drawVideo(o),()=>drawVideo(o));drawVideo(o);}
+function preparePoster(v){if(!v.getAttribute('poster')&&v.dataset.ztPoster)v.poster=v.dataset.ztPoster;}
+function playVideo(o,force=false){if(!visible()||(!force&&(!o.inside||o.manual||reduced.matches)))return;preparePoster(o.v);if(!o.v.getAttribute('src'))o.v.src=o.v.dataset.ztVideo;o.v.muted=true;o.v.play().then(()=>drawVideo(o),()=>drawVideo(o));drawVideo(o);}
 for(const o of videos){o.button.addEventListener('click',()=>{if(o.v.paused||o.v.ended){o.manual=false;playVideo(o,true)}else{o.manual=true;o.v.pause();drawVideo(o)}});for(const name of [...playbackEvents,'error'])o.v.addEventListener(name,()=>drawVideo(o));drawVideo(o);}
 const io=new IntersectionObserver(events=>{for(const e of events){if(e.target===hero){coverOnscreen=e.isIntersecting;coverDraw();continue}const o=videos.find(x=>x.v===e.target);if(!o)continue;if(e.intersectionRatio>=.43){o.inside=true;playVideo(o)}else if(e.intersectionRatio<.2){o.inside=false;o.manual=false;o.v.pause();drawVideo(o)}}},{threshold:[0,.2,.43]});
 io.observe(hero);for(const o of videos)io.observe(o.v);
+const mediaNear=new IntersectionObserver(events=>{for(const e of events)if(e.isIntersecting){if(e.target.tagName==='VIDEO')preparePoster(e.target);else e.target.setAttribute('data-zt-impact-ready','');mediaNear.unobserve(e.target);}},{rootMargin:'1200px 0px'});for(const o of videos)mediaNear.observe(o.v);const impactArtGrid=page.querySelector('.zt-impact-grid');if(impactArtGrid)mediaNear.observe(impactArtGrid);
 function global(){coverDraw();for(const o of videos){if(visible()&&!reduced.matches)playVideo(o);else o.v.pause();drawVideo(o)}}
 document.addEventListener('visibilitychange',global);window.addEventListener('hashchange',global);reduced.addEventListener('change',global);
 for(const [i,fig] of [...page.querySelectorAll('.zt-figure')].entries()){
@@ -169,7 +171,10 @@ if(fleetCard){
  play.addEventListener('click',()=>{touched=true;userPlaying=!userPlaying;arm();});
  const obs=new IntersectionObserver(([e])=>{visibleDemo=e.isIntersecting;arm()},{threshold:.45});obs.observe(stage);
  document.addEventListener('visibilitychange',arm);reduced.addEventListener('change',()=>{if(!touched||reduced.matches)userPlaying=!reduced.matches;arm();});window.addEventListener('hashchange',arm);
+ let preparing=false;function prepareFleet(){if(preparing)return;preparing=true;stage.querySelectorAll('[data-zt-fleet-src]').forEach(n=>{n.setAttribute('href',n.dataset.ztFleetSrc);n.removeAttribute('data-zt-fleet-src')});
  Promise.all([work,personal,atlas,'assets/zsd/spec/fleet-callouts-layer@3x.png?v=9'].map(src=>{const img=new Image();img.src=src;return img.decode()})).then(()=>{ready=true;draw();showCallout();arm()}).catch(()=>{userPlaying=false;play.disabled=true;draw();arm()});
+ }
+ const fleetNear=new IntersectionObserver(events=>{if(events.some(e=>e.isIntersecting)){prepareFleet();fleetNear.disconnect()}},{rootMargin:'1200px 0px'});fleetNear.observe(stage);
 }
 
 const impactMetrics=[...page.querySelectorAll('#zsd-outcome .zt-impact-metric')];
@@ -258,6 +263,10 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  car.append(el('image',{href:'assets/zsd/spec/zsd-journey-car.png?v=1',x:-12,y:-24,width:24,height:48,preserveAspectRatio:'xMidYMid meet'}));carLayer.append(car);svg.append(carLayer,gate);page.append(svg);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let raf=0,dirty=true,total=0,start=0,end=1,scale=1,ranges=[],exitStart=null;
+ let routeSamples=[],sampleLength=0;
+ function pushPoint(x,y){const last=routeSamples[routeSamples.length-1];if(last)sampleLength+=Math.hypot(x-last.x,y-last.y);routeSamples.push({x,y,l:sampleLength})}
+ function pointAt(distance){const n=routeSamples.length;if(!n)return{x:0,y:0};const target=Math.max(0,Math.min(sampleLength,distance*sampleLength/(total||1)));let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(routeSamples[m].l<target)lo=m;else hi=m;}const a=routeSamples[lo],b=routeSamples[hi],f=(target-a.l)/(b.l-a.l||1);return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
+
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=t=>t*t*(3-2*t);
  function measure(rect){
    const w=page.clientWidth,h=page.clientHeight;if(!w||!h)return false;
@@ -268,9 +277,11 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    start=Math.max(0,hero.bottom-rect.top-Math.min(220,hero.height*.45));end=h+48;
    const left=margin,right=w-margin,span=right-left;
    const x0=hero.right-rect.left-Math.min(55,hero.width*.1),preY=Math.max(start+Math.abs(x0-right)*2.5,context.top-rect.top-26),y0=Math.max(preY+50,discovery.bottom-rect.top+22);
+   routeSamples=[];sampleLength=0;pushPoint(x0,start);
    let d='M '+x0+' '+start;
-   function curve(x,y,x1,y1){const g=y1-y;return ' C '+x+' '+(y+g/3)+' '+x1+' '+(y1-g/3)+' '+x1+' '+y1}
-   d+=curve(x0,start,right,preY)+' L '+right+' '+y0;svg.dataset.disclosureRoadX=String(right);svg.dataset.disclosureRoadStart=String(preY);svg.dataset.disclosureRoadEnd=String(y0);
+   function curve(x,y,x1,y1){const g=y1-y;for(let i=1;i<=256;i++){const t=i/256;pushPoint(x+(x1-x)*smooth(t),y+g*t)}return ' C '+x+' '+(y+g/3)+' '+x1+' '+(y1-g/3)+' '+x1+' '+y1}
+   function lineTo(x,y){pushPoint(x,y);return ' L '+x+' '+y;}
+   d+=curve(x0,start,right,preY)+lineTo(right,y0);svg.dataset.disclosureRoadX=String(right);svg.dataset.disclosureRoadStart=String(preY);svg.dataset.disclosureRoadEnd=String(y0);
    // Only the vertical straight grows when a disclosure opens.
    const lanes=[.84,.05,.15,.70,.95,1],weights=[.12,.16,.06,.12,.18,.16,.2];
    const xs=lanes.map(t=>left+t*span),distances=xs.map((x,i)=>Math.abs(x-(i?xs[i-1]:right)));
@@ -278,15 +289,15 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    const blank=Math.max(0,available-minSum),straight=blank*.58,extra=blank*.42;
    const factor=available<minSum?available/minSum:1,sumDist=distances.reduce((a,b)=>a+b,0)||1;
    let x=right,y=y0;
-   for(let i=0;i<xs.length;i++){const stop=straight*weights[i];if(stop>1){y+=stop;d+=' L '+x+' '+y}const len=min[i]*factor+extra*distances[i]/sumDist,nextY=y+len;d+=curve(x,y,xs[i],nextY);x=xs[i];y=nextY}
-   if(end-y>1)d+=' L '+x+' '+end;else end=y;
+   for(let i=0;i<xs.length;i++){const stop=straight*weights[i];if(stop>1){y+=stop;d+=lineTo(x,y)}const len=min[i]*factor+extra*distances[i]/sumDist,nextY=y+len;d+=curve(x,y,xs[i],nextY);x=xs[i];y=nextY}
+   if(end-y>1)d+=lineTo(x,end);else end=y;
    const roadWidth=narrow?18:extend?31:24;surface.setAttribute('stroke-width',roadWidth);surface.setAttribute('d',d);dash.setAttribute('d',d);total=surface.getTotalLength();
    junction.replaceChildren();
    const stage=page.querySelector('.zt-fleet-stage');
    if(stage){
     const r=stage.getBoundingClientRect(),L=r.left-rect.left,T=r.top-rect.top,W=r.width,H=r.height;
     if(W>0&&H>0){
-     const atY=y=>{let lo=0,hi=total;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(surface.getPointAtLength(mid).y<y)lo=mid;else hi=mid;}return surface.getPointAtLength((lo+hi)/2)};
+     const atY=y=>{let lo=0,hi=total;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(pointAt(mid).y<y)lo=mid;else hi=mid;}return pointAt((lo+hi)/2)};
      // Road layout traced from the owner's annotated sketch.
      // The central crossing stays behind the transponder, while broad merge curves
      // extend beyond its edges. No ramp doubles back onto the same road.
@@ -348,13 +359,13 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    const phones=[...page.querySelectorAll('.zt-device-shell')].map(n=>intoRect(n.getBoundingClientRect(),-5));
    ranges=[];let begin=null;
    for(let l=0;l<=total+5;l+=5){
-    const p=surface.getPointAtLength(Math.min(l,total)),inside=l<total&&blocks.some(b=>contains(b,p));
+    const p=pointAt(Math.min(l,total)),inside=l<total&&blocks.some(b=>contains(b,p));
     if(inside&&begin===null)begin=l;
     if(!inside&&begin!==null){
      if(l-begin>=18){
       const a=Math.max(0,begin-30*scale),minLen=narrow?135:190;let b=Math.min(total-155,Math.max(l+16*scale,a+minLen));
       // If a handset is close ahead, place the exit beneath it, rather than making a tiny tunnel.
-      for(let q=b;q<Math.min(total-155,b+(narrow?240:380));q+=8){const p=surface.getPointAtLength(q);if(phones.some(r=>contains(r,p))){b=Math.min(total-155,q+36*scale);break}}
+      for(let q=b;q<Math.min(total-155,b+(narrow?240:380));q+=8){const p=pointAt(q);if(phones.some(r=>contains(r,p))){b=Math.min(total-155,q+36*scale);break}}
       if(b>a+20)ranges.push([a,b]);
      }begin=null
     }
@@ -363,7 +374,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    portals.replaceChildren();while(mask.children.length>1)mask.lastChild.remove();
    for(const [a,b] of ranges){
      mask.append(el('path',{d,stroke:'black','stroke-width':roadWidth+10,'stroke-dasharray':'0 '+a+' '+(b-a)+' '+(total+1),style:'stroke-linecap:butt;stroke-linejoin:round;fill:none'}));
-     for(const [l,entry] of [[a,true],[b,false]]){const p=surface.getPointAtLength(l),p1=surface.getPointAtLength(Math.max(0,l-3)),p2=surface.getPointAtLength(Math.min(total,l+3));const dx=p2.x-p1.x,dy=p2.y-p1.y,angle=Math.atan2(dy,dx)*180/Math.PI-90;
+     for(const [l,entry] of [[a,true],[b,false]]){const p=pointAt(l),p1=pointAt(Math.max(0,l-3)),p2=pointAt(Math.min(total,l+3));const dx=p2.x-p1.x,dy=p2.y-p1.y,angle=Math.atan2(dy,dx)*180/Math.PI-90;
       const mouth=el('g',{class:'zt-journey-mouth',transform:'translate('+p.x+' '+p.y+') rotate('+angle+')'}),depth=narrow?11:17,half=roadWidth*.48;
       mouth.append(el('rect',{x:-half,y:entry?-depth:0,width:half*2,height:depth,rx:1,fill:'url(#zt-journey-shadow-'+(entry?'entry':'exit')+')'}));
       mouth.append(el('line',{class:'zt-journey-portal',x1:-half,y1:0,x2:half,y2:0}));portals.append(mouth);}
@@ -371,13 +382,13 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    // Place each scene in its own section, away from visible text, phones and tunnels.
    const obstacleRects=[...page.querySelectorAll('h2,h3,h4,p,figcaption,.zt-device-shell,.zt-fleet-stage,.zt-card,.zt-film-control')].filter(n=>n.getBoundingClientRect().width>0).map(n=>intoRect(n.getBoundingClientRect(),3));
    const free=(p,rx,ry=rx)=>!obstacleRects.some(b=>p.x+rx>b.x1&&p.x-rx<b.x2&&p.y+ry>b.y1&&p.y-ry<b.y2);
-   const atLenY=y=>{let a=0,b=total;for(let i=0;i<18;i++){const m=(a+b)/2;if(surface.getPointAtLength(m).y<y)a=m;else b=m}return (a+b)/2};
+   const atLenY=y=>{let a=0,b=total;for(let i=0;i<18;i++){const m=(a+b)/2;if(pointAt(m).y<y)a=m;else b=m}return (a+b)/2};
    function placeStory(id,shoulder,wide=false){
      const node=page.querySelector(id);if(!node)return null;const r=node.getBoundingClientRect(),top=r.top-rect.top,bottom=r.bottom-rect.top,preferred=top+(bottom-top)*.44;
      const lo=atLenY(top+(narrow&&!shoulder?-110:20)),hi=atLenY(bottom+(narrow&&!shoulder?15:-20));let best=null;
      for(let l=lo;l<=hi;l+=5){
        if(ranges.some(([a,b])=>l>a-(narrow?14:35)*scale&&l<b+(narrow?14:35)*scale))continue;
-       const p=surface.getPointAtLength(l),a=surface.getPointAtLength(Math.max(0,l-4)),b=surface.getPointAtLength(Math.min(total,l+4)),angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+90,dx=b.x-a.x,dy=b.y-a.y,mag=Math.hypot(dx,dy)||1;
+       const p=pointAt(l),a=pointAt(Math.max(0,l-4)),b=pointAt(Math.min(total,l+4)),angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+90,dx=b.x-a.x,dy=b.y-a.y,mag=Math.hypot(dx,dy)||1;
        if(!shoulder){if(!free(p,(wide?25:narrow?12:19)*scale,(wide?13:narrow?12:19)*scale))continue;const score=Math.abs(p.y-preferred);if(!best||score<best.score)best={l,p,angle,score};continue;}
        for(const side of [-1,1]){
          const off=roadWidth*.5+15*scale+(narrow?2:5),q={x:p.x+side*dy/mag*off,y:p.y-side*dx/mag*off};
@@ -409,8 +420,8 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
      const t=reduced.matches?1:clamp((performance.now()-exitStart)/1050,0,1);
      y=stage+(end-stage)*smooth(t);finishState=t>=1?'departed':'driving-out';if(t<1&&!raf)raf=requestAnimationFrame(draw);
    }else exitStart=null;
-   let lo=0,hi=total;for(let i=0;i<18;i++){const n=(lo+hi)/2;if(surface.getPointAtLength(n).y<y)lo=n;else hi=n;}
-   const len=(lo+hi)/2,a=surface.getPointAtLength(len),b=surface.getPointAtLength(Math.min(total,len+4)),c=surface.getPointAtLength(Math.max(0,len-4));
+   let lo=0,hi=total;for(let i=0;i<18;i++){const n=(lo+hi)/2;if(pointAt(n).y<y)lo=n;else hi=n;}
+   const len=(lo+hi)/2,a=pointAt(len),b=pointAt(Math.min(total,len+4)),c=pointAt(Math.max(0,len-4));
    const angle=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+90;
    car.setAttribute('transform','translate('+a.x+' '+a.y+') rotate('+angle+') scale('+scale+')');
    if(coinL!==null&&coinPoint){

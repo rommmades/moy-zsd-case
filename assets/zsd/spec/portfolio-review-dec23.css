@@ -336,7 +336,7 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 /* Product hypotheses: match the case's task cards and emphasize measurable indicators. */
 #page-moy-zsd .zt-page #zsd-outcome .zt-impact-grid{align-items:stretch;gap:20px;margin-bottom:28px}
 #page-moy-zsd .zt-page #zsd-outcome .zt-impact-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 24px 24px;min-width:0}
-#page-moy-zsd .zt-page #zsd-outcome .zt-impact-art{display:block;flex:none;width:108px;height:108px;background-image:url(impact-art-dec28.png?v=1);background-size:300% 100%;background-repeat:no-repeat;margin:0 0 0 -3px}
+#page-moy-zsd .zt-page #zsd-outcome .zt-impact-art{display:block;flex:none;width:108px;height:108px;background-image:none;background-size:300% 100%;background-repeat:no-repeat;margin:0 0 0 -3px}
 #page-moy-zsd .zt-page #zsd-outcome .zt-impact-art--support{background-position:0 50%}
 #page-moy-zsd .zt-page #zsd-outcome .zt-impact-art--completion{background-position:50% 50%}
 #page-moy-zsd .zt-page #zsd-outcome .zt-impact-art--retention{background-position:100% 50%}
@@ -419,3 +419,12 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 #page-moy-zsd .zt-page .zt-toll-radio{stroke:#123a36;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #page-moy-zsd .zt-page .zt-toll-gate.is-paid .zt-toll-sign-plate{fill:#64e6c8;stroke:#3dcaac;filter:drop-shadow(0 0 2px #6fe8c7) drop-shadow(0 0 5px #4adaab80)}
 @media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-toll-gate{display:none}}
+
+#page-moy-zsd .zt-page #zsd-outcome .zt-impact-grid[data-zt-impact-ready] .zt-impact-art{background-image:url(impact-art-dec28.png?v=1)}
+
+/* Jobs: one readable compact text scale and intentional side padding. */
+#page-moy-zsd .zt-page .jg-big strong{font-size:clamp(14px,1.45vw,18px);line-height:1.3}
+#page-moy-zsd .zt-page .jg-node.jg-small,#page-moy-zsd .zt-page .jg-group-1 .jg-small{padding-inline:8px}
+#page-moy-zsd .zt-page .jg-small strong,#page-moy-zsd .zt-page .jg-group-1 .jg-small strong{font-size:clamp(11px,1.02vw,12px);text-wrap:balance;line-height:1.32;overflow-wrap:normal}
+@media(max-width:900px){#page-moy-zsd .zt-page .jg-small strong,#page-moy-zsd .zt-page .jg-group-1 .jg-small strong{font-size:12px}}
+@media(max-width:359px){#page-moy-zsd .zt-page .jg-group-1 .jg-jobs{grid-template-columns:repeat(2,minmax(0,1fr))}#page-moy-zsd .zt-page .jg-group-1 .jg-jobs li:last-child{grid-column:1/-1}#page-moy-zsd .zt-page .jg-small strong,#page-moy-zsd .zt-page .jg-group-1 .jg-small strong{font-size:11.5px}}
