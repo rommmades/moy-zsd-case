@@ -400,3 +400,11 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 
 /* Raster callout lettering is rendered with the active theme's ink; no white label tiles. */
 #page-moy-zsd .zt-page .zt-fleet-mark image{filter:url(#zt-fleet-label-ink);mix-blend-mode:normal!important}
+
+/* Roadside mini-stories */
+#page-moy-zsd .zt-page .zt-journey-coin{filter:drop-shadow(0 1.5px 1.5px #92682530)}
+#page-moy-zsd .zt-page .zt-breakdown-car{filter:saturate(.25) brightness(1.16) drop-shadow(0 2px 2px #152b3b22)}
+#page-moy-zsd .zt-page .zt-smoke-puff{transform-box:fill-box;transform-origin:center;animation:zt-road-smoke 2.9s ease-out infinite;animation-play-state:paused}
+#page-moy-zsd .zt-page .zt-journey-breakdown.is-visible .zt-smoke-puff{animation-play-state:running}
+@keyframes zt-road-smoke{0%{opacity:.10;transform:translate(0,4px) scale(.65)}35%{opacity:.8}100%{opacity:0;transform:translate(6px,-17px) scale(1.45)}}
+@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-journey-stories{display:none}}
