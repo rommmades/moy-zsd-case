@@ -234,7 +234,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
     const r=stage.getBoundingClientRect(),L=r.left-rect.left,T=r.top-rect.top,W=r.width,H=r.height;
     if(W>0&&H>0){
      const atY=y=>{let lo=0,hi=total;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(surface.getPointAtLength(mid).y<y)lo=mid;else hi=mid;}return surface.getPointAtLength((lo+hi)/2)};
-     // Four directional ramps, all tangent to the actual main road and cross road.
+     // Asymmetric partial cloverleaf, mirrored to fit the transponder illustration.
      // The central crossing stays behind the transponder, while broad merge curves
      // extend beyond its edges. No ramp doubles back onto the same road.
      const center=atY(T+H*.48),crossSlope=.48;
@@ -258,19 +258,24 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
      const unit=(x,y)=>{const len=Math.hypot(x,y)||1;return {x:x/len,y:y/len}};
      const crossUnit=unit(1,crossSlope);
      const run=(p,v,l)=>({x:p.x+v.x*l,y:p.y+v.y*l});
-     // Separate merge locations along each arm like a compact diamond interchange.
+     // The outer connectors surround two inner loop ramps.
      // Endpoints share the exact road tangent, avoiding abrupt Y/T intersections.
      for(const [side,arm,order] of [[-1,-1,0],[-1,1,1],[1,-1,1],[1,1,0]]){
-       const mainY=center.y+side*H*(side===1&&arm===-1?.98:order?.73:.54),A=atY(mainY);
+       const mainY=center.y+side*H*(arm===-1?(side===1?1.03:.83):order?.73:.54),A=atY(mainY);
        const p0=atY(mainY-4),p1=atY(mainY+4),t=unit(p1.x-p0.x,p1.y-p0.y);
        const available=arm<0?center.x-U.x:V.x-center.x;
        if(available<rampWidth*2.8)continue;
-       const B=crossPoint(center.x+arm*available*(order?.82:.62));
+       const B=crossPoint(center.x+arm*available*(arm===-1?(side===1?.88:.76):order?.82:.62));
        const toward={x:-side*t.x,y:-side*t.y},outward={x:arm*crossUnit.x,y:arm*crossUnit.y};
        const dist=Math.hypot(B.x-A.x,B.y-A.y),handle=Math.min(dist*.51,H*.47);
        let C=run(A,toward,handle),D=run(B,outward,-handle),ramp='M '+xy(A)+' C '+xy(C)+' '+xy(D)+' '+xy(B);
        // The longer connectors sweep around the card, not through its center.
-       if(side===1&&arm===-1){
+       if(side===-1&&arm===-1){
+         // Pass outside and above the upper loop instead of crossing its pavement.
+         const P={x:A.x-W*.30,y:T-H*.19},v={x:-1,y:0};
+         C=run(A,toward,H*.14);D=run(B,outward,-Math.min(W*.15,H*.31));
+         ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(P,v,-W*.12))+' '+xy(P)+' C '+xy(run(P,v,W*.10))+' '+xy(D)+' '+xy(B);
+       }else if(side===1&&arm===-1){
          const P={x:L+W*.18,y:T+H*.98},v=unit(-.7,-1),k=Math.min(W*.16,H*.34);
          const Q={x:A.x-W*.05,y:A.y-H*.28},q=unit(-.57,-.82),j=H*.115;
          C=run(A,toward,H*.135);D=run(B,outward,-Math.min(W*.22,H*.47));
@@ -281,6 +286,24 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
          ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(P,v,-k))+' '+xy(P)+' C '+xy(run(P,v,k))+' '+xy(D)+' '+xy(B);
        }
        road(ramp,rampWidth,false,'ramp');
+     }
+     // Loop connectors occupy the broad left-hand side, like the supplied plan.
+     // Each starts along the main alignment and ends tangentially on the diagonal.
+     const leftRun=center.x-U.x,rx=Math.min(leftRun*.19,W*.15),ry=H*.29;
+     if(rx>rampWidth*2.2){
+       const k=.55228475;
+       for(const side of [-1,1]){
+         const yA=center.y+side*H*.30,A=atY(yA),a0=atY(yA-4),a1=atY(yA+4),t=unit(a1.x-a0.x,a1.y-a0.y);
+         const away={x:side*t.x,y:side*t.y};
+         const P={x:A.x-rx,y:A.y+side*ry},Q={x:A.x-2*rx,y:A.y};
+         const B=crossPoint(center.x-leftRun*(side<0?.29:.43));
+         const towardCross=side<0?crossUnit:{x:-crossUnit.x,y:-crossUnit.y};
+         const qdir={x:0,y:-side},lastHandle=Math.min(rx*.75,Math.hypot(B.x-Q.x,B.y-Q.y)*.42);
+         const arc='M '+xy(A)+' C '+xy(run(A,away,k*ry))+' '+xy({x:P.x+k*rx,y:P.y})+' '+xy(P)
+           +' C '+xy({x:P.x-k*rx,y:P.y})+' '+xy({x:Q.x,y:Q.y+side*k*ry})+' '+xy(Q)
+           +' C '+xy(run(Q,qdir,Math.min(ry*.82,Math.hypot(B.x-Q.x,B.y-Q.y)*.52)))+' '+xy(run(B,towardCross,-lastHandle))+' '+xy(B);
+         road(arc,rampWidth,false,'loop');
+       }
      }
      svg.dataset.junctionTop=String(Math.round(atY(T).x-L));svg.dataset.junctionBottom=String(Math.round(atY(T+H).x-L));
     }
