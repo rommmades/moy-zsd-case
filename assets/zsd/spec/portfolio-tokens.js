@@ -234,18 +234,54 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
     const r=stage.getBoundingClientRect(),L=r.left-rect.left,T=r.top-rect.top,W=r.width,H=r.height;
     if(W>0&&H>0){
      const atY=y=>{let lo=0,hi=total;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(surface.getPointAtLength(mid).y<y)lo=mid;else hi=mid;}return surface.getPointAtLength((lo+hi)/2)};
-     const a=atY(T+H*.20),m=atY(T+H*.48),z=atY(T+H*.80);
-     const U={x:L+W*.11,y:T-H*.12},V={x:Math.min(w+extend-4,L+W*1.06),y:T+H*.94};
+     // Four directional ramps, all tangent to the actual main road and cross road.
+     // The central crossing stays behind the transponder, while broad merge curves
+     // extend beyond its edges. No ramp doubles back onto the same road.
+     const center=atY(T+H*.48),crossSlope=.48;
+     const crossPoint=x=>({x,y:center.y+(x-center.x)*crossSlope});
+     const U=crossPoint(Math.max(-extend+4,L-W*.08)),V=crossPoint(Math.min(w+extend-4,L+W*1.10));
      branchGrad.setAttribute('x1',U.x);branchGrad.setAttribute('y1',U.y);branchGrad.setAttribute('x2',V.x);branchGrad.setAttribute('y2',V.y);
      branchMask.setAttribute('x',-extend);branchMask.setAttribute('y',0);branchMask.setAttribute('width',w+2*extend);branchMask.setAttribute('height',h);
      branchMaskRect.setAttribute('x',-extend);branchMaskRect.setAttribute('y',0);branchMaskRect.setAttribute('width',w+2*extend);branchMaskRect.setAttribute('height',h);
-     const branchWidth=roadWidth*.69;
-     function road(d,width=branchWidth,fade=false){const g=el('g',fade?{mask:'url(#zt-junction-fade)'}:{});g.append(el('path',{class:'zt-junction-road',d,'stroke-width':width}),el('path',{class:'zt-junction-dash',d}));junction.append(g)}
-     const cross='M '+U.x+' '+U.y+' C '+(L+W*.19)+' '+(T+H*.14)+' '+(L+W*.36)+' '+(T+H*.29)+' '+(L+W*.46)+' '+(T+H*.44)+' S '+(L+W*.82)+' '+(T+H*.80)+' '+V.x+' '+V.y;
+     const branchWidth=roadWidth*.69,rampWidth=branchWidth*.63;
+     const xy=p=>p.x+' '+p.y;
+     const cross='M '+xy(U)+' L '+xy(V);
+     const surfaces=el('g'),markings=el('g');junction.append(surfaces,markings);
+     function road(d,width=branchWidth,fade=false,kind='cross'){
+       const attrs=fade?{mask:'url(#zt-junction-fade)'}:{};
+       const fillGroup=el('g',attrs),dashGroup=el('g',attrs);
+       fillGroup.append(el('path',{class:'zt-junction-road',d,'stroke-width':width,'data-kind':kind}));
+       dashGroup.append(el('path',{class:'zt-junction-dash',d,'data-kind':kind}));
+       surfaces.append(fillGroup);markings.append(dashGroup);
+     }
      road(cross,branchWidth,true);
-     const bottomLeft='M '+m.x+' '+m.y+' C '+(L+W*.43)+' '+(T+H*.44)+' '+(L+W*.18)+' '+(T+H*.59)+' '+(L+W*.24)+' '+(T+H*.79)+' C '+(L+W*.31)+' '+(T+H*1.01)+' '+(z.x+W*.02)+' '+(T+H*.95)+' '+z.x+' '+z.y;
-     const topRight='M '+a.x+' '+a.y+' C '+(a.x+W*.05)+' '+(T+H*.12)+' '+(L+W*.93)+' '+(T+H*.05)+' '+(L+W*.94)+' '+(T+H*.30)+' S '+(m.x+W*.16)+' '+(T+H*.61)+' '+m.x+' '+m.y;
-     road(bottomLeft,branchWidth*.63);if(!narrow)road(topRight,branchWidth*.63);
+     const unit=(x,y)=>{const len=Math.hypot(x,y)||1;return {x:x/len,y:y/len}};
+     const crossUnit=unit(1,crossSlope);
+     const run=(p,v,l)=>({x:p.x+v.x*l,y:p.y+v.y*l});
+     // Separate merge locations along each arm like a compact diamond interchange.
+     // Endpoints share the exact road tangent, avoiding abrupt Y/T intersections.
+     for(const [side,arm,order] of [[-1,-1,0],[-1,1,1],[1,-1,1],[1,1,0]]){
+       const mainY=center.y+side*H*(side===1&&arm===-1?.98:order?.73:.54),A=atY(mainY);
+       const p0=atY(mainY-4),p1=atY(mainY+4),t=unit(p1.x-p0.x,p1.y-p0.y);
+       const available=arm<0?center.x-U.x:V.x-center.x;
+       if(available<rampWidth*2.8)continue;
+       const B=crossPoint(center.x+arm*available*(order?.82:.62));
+       const toward={x:-side*t.x,y:-side*t.y},outward={x:arm*crossUnit.x,y:arm*crossUnit.y};
+       const dist=Math.hypot(B.x-A.x,B.y-A.y),handle=Math.min(dist*.51,H*.47);
+       let C=run(A,toward,handle),D=run(B,outward,-handle),ramp='M '+xy(A)+' C '+xy(C)+' '+xy(D)+' '+xy(B);
+       // The longer connectors sweep around the card, not through its center.
+       if(side===1&&arm===-1){
+         const P={x:L+W*.18,y:T+H*.98},v=unit(-.7,-1),k=Math.min(W*.16,H*.34);
+         const Q={x:A.x-W*.05,y:A.y-H*.28},q=unit(-.57,-.82),j=H*.115;
+         C=run(A,toward,H*.135);D=run(B,outward,-Math.min(W*.22,H*.47));
+         ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(Q,q,-j))+' '+xy(Q)+' C '+xy(run(Q,q,H*.26))+' '+xy(run(P,v,-k))+' '+xy(P)+' C '+xy(run(P,v,k))+' '+xy(D)+' '+xy(B);
+       }else if(side===-1&&arm===1&&available>H*.42){
+         const P={x:center.x+available*.60,y:center.y-H*.30},v=unit(.30,1),k=H*.19;
+         C=run(A,toward,H*.32);D=run(B,outward,-Math.min(available*.20,H*.15));
+         ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(P,v,-k))+' '+xy(P)+' C '+xy(run(P,v,k))+' '+xy(D)+' '+xy(B);
+       }
+       road(ramp,rampWidth,false,'ramp');
+     }
      svg.dataset.junctionTop=String(Math.round(atY(T).x-L));svg.dataset.junctionBottom=String(Math.round(atY(T+H).x-L));
     }
    }
