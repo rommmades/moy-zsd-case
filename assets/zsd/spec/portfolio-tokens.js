@@ -113,7 +113,7 @@ if(audit){
 }
 const fleetCard=page.querySelector('.zt-fleet-demo');
 if(fleetCard){
- const work='assets/zsd/spec/fleet-clean-work-arrow@3x.png?v=10',personal='assets/zsd/spec/fleet-clean-personal-arrow@3x.png?v=9',atlas='assets/zsd/spec/fleet-component-states-arrow@3x.png?v=10';
+ const work='assets/zsd/spec/fleet-clean-work-arrow@3x.png?v=11',personal='assets/zsd/spec/fleet-clean-personal-arrow@3x.png?v=10',atlas='assets/zsd/spec/fleet-component-states-arrow@3x.png?v=11';
  const states=[
   ['Рабочий','45634563','Активен',0,'Все дороги России',360,'Легковой 10%',600,2,work,'Автопродление 29.12.2026',null],
   ['Личный','58745093','Неактивен',160,'Только ЗСД и ШМСД',240,'Без тарифной опции',480,0,personal,'',null],
@@ -169,7 +169,7 @@ if(fleetCard){
  play.addEventListener('click',()=>{touched=true;userPlaying=!userPlaying;arm();});
  const obs=new IntersectionObserver(([e])=>{visibleDemo=e.isIntersecting;arm()},{threshold:.45});obs.observe(stage);
  document.addEventListener('visibilitychange',arm);reduced.addEventListener('change',()=>{if(!touched||reduced.matches)userPlaying=!reduced.matches;arm();});window.addEventListener('hashchange',arm);
- Promise.all([work,personal,atlas,'assets/zsd/spec/fleet-callouts-layer@3x.png?v=8'].map(src=>{const img=new Image();img.src=src;return img.decode()})).then(()=>{ready=true;draw();showCallout();arm()}).catch(()=>{userPlaying=false;play.disabled=true;draw();arm()});
+ Promise.all([work,personal,atlas,'assets/zsd/spec/fleet-callouts-layer@3x.png?v=9'].map(src=>{const img=new Image();img.src=src;return img.decode()})).then(()=>{ready=true;draw();showCallout();arm()}).catch(()=>{userPlaying=false;play.disabled=true;draw();arm()});
 }
 
 const impactMetrics=[...page.querySelectorAll('#zsd-outcome .zt-impact-metric')];
