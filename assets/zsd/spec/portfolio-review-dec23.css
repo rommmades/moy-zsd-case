@@ -414,11 +414,11 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 #page-moy-zsd .zt-page .zt-breakdown-lights{opacity:.25;animation:zt-hazard-flash 1.18s steps(1,end) infinite;animation-play-state:paused}
 #page-moy-zsd .zt-page .zt-journey-breakdown.is-visible .zt-breakdown-lights{animation-play-state:running}
 @keyframes zt-hazard-flash{0%,100%{opacity:1}50%{opacity:.12}}
-#page-moy-zsd .zt-page .zt-toll-sign-plate{fill:#18b6a3;stroke:#087b70;stroke-width:.8;transition:fill .28s ease,stroke .28s ease,filter .28s ease}
-#page-moy-zsd .zt-page .zt-journey-road .zt-toll-car-solid{fill:#123a36;stroke:none}
+#page-moy-zsd .zt-page .zt-toll-sign-plate{fill:#0a9028;stroke:#087221;stroke-width:.8;transition:fill .28s ease,stroke .28s ease,filter .28s ease}
+#page-moy-zsd .zt-page .zt-journey-road .zt-toll-car-solid{fill:#fff;stroke:none}
 #page-moy-zsd .zt-page .zt-toll-cash-plate{fill:#f1c55b;stroke:#a67a28;stroke-width:.8}
-#page-moy-zsd .zt-page .zt-toll-radio{stroke:#123a36;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#page-moy-zsd .zt-page .zt-toll-gate.is-paid .zt-toll-sign--transponder .zt-toll-sign-plate{fill:#64e6c8;stroke:#3dcaac;filter:drop-shadow(0 0 2px #6fe8c7) drop-shadow(0 0 5px #4adaab80)}
+#page-moy-zsd .zt-page .zt-toll-radio{stroke:#fff;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#page-moy-zsd .zt-page .zt-toll-gate.is-paid .zt-toll-sign--transponder .zt-toll-sign-plate{fill:#12a529;stroke:#2ec23d;filter:drop-shadow(0 0 2px #69e56b) drop-shadow(0 0 5px #48cf5180)}
 @media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-toll-gate{display:none}}
 
 #page-moy-zsd .zt-page #zsd-outcome .zt-impact-grid[data-zt-impact-ready] .zt-impact-art{background-image:url(impact-art-dec28.png?v=1)}

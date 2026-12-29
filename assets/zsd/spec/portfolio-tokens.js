@@ -257,7 +257,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  const cashSign=el('g',{class:'zt-toll-sign zt-toll-sign--cash',transform:'translate(-17 0)'});
  cashSign.append(el('rect',{x:-15,y:-15,width:30,height:30,rx:2.2,class:'zt-toll-cash-plate'}));
  // Cash: two offset banknotes and a coin. The same solid icon weight as the transponder sign.
- cashSign.append(el('rect',{x:-10.8,y:-8.3,width:20,height:12.4,rx:1.4,fill:'#795417',transform:'rotate(-10)'}),el('rect',{x:-11,y:-5.8,width:20,height:12.4,rx:1.4,fill:'#624310',stroke:'#f1c55b','stroke-width':.7}),el('rect',{x:-8.5,y:-3.5,width:15,height:7.8,rx:.8,fill:'#f1c55b'}),el('circle',{cx:-1,cy:.4,r:2.8,fill:'#624310'}),el('path',{d:'M -7.8 -3.5 v1.7 h-1 M 5.7 4.3 v-1.7 h1',fill:'none',stroke:'#624310','stroke-width':.9,'stroke-linecap':'round'}),el('circle',{cx:7.3,cy:6.2,r:5,fill:'#624310',stroke:'#f1c55b','stroke-width':.8}),el('circle',{cx:7.3,cy:6.2,r:3.3,fill:'none',stroke:'#f1c55b','stroke-width':.7}));
+ cashSign.append(el('rect',{x:-10.8,y:-8.3,width:20,height:12.4,rx:1.4,fill:'#202020',transform:'rotate(-10)'}),el('rect',{x:-11,y:-5.8,width:20,height:12.4,rx:1.4,fill:'#111111',stroke:'#f1c55b','stroke-width':.7}),el('rect',{x:-8.5,y:-3.5,width:15,height:7.8,rx:.8,fill:'#f1c55b'}),el('circle',{cx:-1,cy:.4,r:2.8,fill:'#111111'}),el('path',{d:'M -7.8 -3.5 v1.7 h-1 M 5.7 4.3 v-1.7 h1',fill:'none',stroke:'#111111','stroke-width':.9,'stroke-linecap':'round'}),el('circle',{cx:7.3,cy:6.2,r:5,fill:'#111111',stroke:'#f1c55b','stroke-width':.8}),el('circle',{cx:7.3,cy:6.2,r:3.3,fill:'none',stroke:'#f1c55b','stroke-width':.7}));
  gate.append(cashSign);
  // Solid front-view car and three contactless-wave arcs, as on the road sign.
  const roadGlyph=el('g',{transform:'translate(-15 -15)'});
