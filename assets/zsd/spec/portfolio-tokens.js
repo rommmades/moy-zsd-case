@@ -269,6 +269,29 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  const carLayer=el('g',{mask:'url(#zt-journey-underground)'}),car=el('g',{class:'zt-journey-car'});
  car.append(el('image',{href:'assets/zsd/spec/zsd-journey-car.png?v=1',x:-12,y:-24,width:24,height:48,preserveAspectRatio:'xMidYMid meet'}));carLayer.append(car);svg.append(carLayer,gate);page.append(svg);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ // Opt-in, local-only sound feedback. No audio starts without a deliberate click.
+ const dock=document.getElementById('themeModeDock'),soundBtn=document.createElement('button');
+ soundBtn.type='button';soundBtn.className='theme-choice zt-journey-sound';soundBtn.hidden=true;soundBtn.setAttribute('aria-pressed','false');
+ soundBtn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path class="zt-sound-waves" d="M16 8.5a5 5 0 0 1 0 7m2.9-10a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="zt-sound-off" d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+ let audioEnabled=false,audioCtx=null,audioMaster=null,previousJourneyLen=null;
+ const seenSound=new Set();
+ function updateSoundButton(){soundBtn.setAttribute('aria-pressed',String(audioEnabled));const title=audioEnabled?'Выключить звуки дороги':'Включить звуки дороги';soundBtn.title=title;soundBtn.setAttribute('aria-label',title);}
+ function syncSoundAvailability(){const shown=location.hash.startsWith('#case/moy-zsd')&&!!page.getClientRects().length&&!reduced.matches;const supported=!!(window.AudioContext||window.webkitAudioContext);soundBtn.hidden=!shown||!supported;dock?.setAttribute('aria-label',shown&&supported?'Тема и звуки дороги':'Цветовая тема');if(!shown){previousJourneyLen=null;seenSound.clear();audioEnabled=false;if(audioMaster&&audioCtx)audioMaster.gain.setTargetAtTime(0,audioCtx.currentTime,.008);updateSoundButton();}}
+ function makeAudio(){if(audioCtx)return true;try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioMaster=audioCtx.createGain();audioMaster.gain.value=0;audioMaster.connect(audioCtx.destination);return true}catch(e){return false}}
+ soundBtn.addEventListener('click',async()=>{if(audioEnabled){audioEnabled=false;if(audioMaster&&audioCtx)audioMaster.gain.setTargetAtTime(0,audioCtx.currentTime,.008);updateSoundButton();return}if(!makeAudio())return;try{await audioCtx.resume();audioEnabled=audioCtx.state==='running';audioMaster.gain.setTargetAtTime(audioEnabled?.3:0,audioCtx.currentTime,.008);updateSoundButton()}catch(e){audioEnabled=false;updateSoundButton()}});
+ function ping(f,t,d,amp,type='sine'){const osc=audioCtx.createOscillator(),g=audioCtx.createGain();osc.type=type;osc.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);osc.connect(g);g.connect(audioMaster);osc.start(t);osc.stop(t+d+.02);}
+ function clickHazard(t){const d=.035,n=Math.ceil(audioCtx.sampleRate*d),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),x=buf.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.exp(-i/(n*.17));const source=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),g=audioCtx.createGain();source.buffer=buf;filter.type='bandpass';filter.frequency.value=1300;filter.Q.value=.8;g.gain.value=.32;source.connect(filter);filter.connect(g);g.connect(audioMaster);source.start(t);ping(260,t,.04,.10,'triangle');}
+ function playRoadSound(kind){if(!audioEnabled||!audioCtx||audioCtx.state!=='running'||document.hidden||reduced.matches)return;const t=audioCtx.currentTime+.012;
+   if(kind==='toll'){ping(1040,t,.145,.38,'sine');ping(2080,t,.082,.055);}
+   else if(kind==='coin'){for(const [f,d,amp] of [[1390,.24,.25],[2294,.18,.15],[3460,.11,.08],[4845,.06,.035]])ping(f,t,d,amp);}
+   else if(kind==='hazard'){clickHazard(t);clickHazard(t+.59);}
+ }
+ function syncRoadSounds(len,rect,recalculated){const prev=previousJourneyLen;previousJourneyLen=len;if(recalculated||prev===null)return;const delta=len-prev;if(delta<0){for(const [kind,at] of [['toll',gateL],['coin',coinL],['hazard',parkL]])if(at!==null&&len<at-90*scale)seenSound.delete(kind);return}if(delta===0||delta>innerHeight*.9)return;
+   for(const [kind,at] of [['toll',gateL===null?null:gateL+24*scale],['coin',coinL===null?null:coinL-10*scale],['hazard',parkL===null?null:parkL]]){
+     if(at===null)continue;const y=pointAt(at).y+rect.top;if(prev<at&&len>=at&&y>=0&&y<=innerHeight&&!seenSound.has(kind)){seenSound.add(kind);playRoadSound(kind);}
+   }
+ }
+ if(dock)dock.append(soundBtn);updateSoundButton();syncSoundAvailability();window.addEventListener('hashchange',()=>requestAnimationFrame(syncSoundAvailability));reduced.addEventListener('change',syncSoundAvailability);
  let raf=0,dirty=true,total=0,start=0,end=1,scale=1,ranges=[],exitStart=null;
  let routeSamples=[],sampleLength=0;
  function pushPoint(x,y){const last=routeSamples[routeSamples.length-1];if(last)sampleLength+=Math.hypot(x-last.x,y-last.y);routeSamples.push({x,y,l:sampleLength})}
@@ -430,7 +453,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  }
  function draw(){
    raf=0;const rect=page.getBoundingClientRect();if(!rect.height){dirty=true;return}
-   if(dirty&&!measure(rect))return;if(!total)return;
+   const recalculated=dirty;if(dirty){syncSoundAvailability();if(!measure(rect))return;}if(!total)return;
    const natural=innerHeight*.36-rect.top,remaining=Math.max(0,rect.bottom-innerHeight),stage=end-235,approach=smooth(clamp(1-remaining/650,0,1));
    let y=clamp(natural+(stage-natural)*approach,start,stage),finishState='reading';
    if(remaining<=4){
@@ -456,7 +479,7 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    if(parkPoint)park.classList.toggle('is-visible',parkPoint.y+rect.top>-80&&parkPoint.y+rect.top<innerHeight+80);
    const underground=ranges.some(([a,b])=>len>=a+24*scale&&len<=b-24*scale);
    car.style.visibility=(natural<start-20||underground||finishState==='departed')?'hidden':'visible';
-   svg.dataset.inTunnel=String(underground);svg.dataset.journeyProgress=String(Math.round(len/total*1000)/1000);svg.dataset.finishState=finishState;
+   syncRoadSounds(len,rect,recalculated);svg.dataset.inTunnel=String(underground);svg.dataset.journeyProgress=String(Math.round(len/total*1000)/1000);svg.dataset.finishState=finishState;
  }
  function schedule(measure=false){if(measure)dirty=true;if(!raf)raf=requestAnimationFrame(draw)}
  if('ResizeObserver' in window)new ResizeObserver(()=>schedule(true)).observe(page);

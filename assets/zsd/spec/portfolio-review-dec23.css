@@ -429,3 +429,10 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 #page-moy-zsd .zt-page .jg-small strong,#page-moy-zsd .zt-page .jg-group-1 .jg-small strong{font-size:clamp(11px,1.02vw,12px);text-wrap:balance;line-height:1.32;overflow-wrap:normal}
 @media(max-width:900px){#page-moy-zsd .zt-page .jg-small strong,#page-moy-zsd .zt-page .jg-group-1 .jg-small strong{font-size:12px}}
 @media(max-width:359px){#page-moy-zsd .zt-page .jg-group-1 .jg-jobs{grid-template-columns:repeat(2,minmax(0,1fr))}#page-moy-zsd .zt-page .jg-group-1 .jg-jobs li:last-child{grid-column:1/-1}#page-moy-zsd .zt-page .jg-small strong,#page-moy-zsd .zt-page .jg-group-1 .jg-small strong{font-size:11.5px}}
+
+/* Optional, case-only road sounds kept in the same glass control as theme choices. */
+#themeModeDock .zt-journey-sound[hidden]{display:none!important}
+#themeModeDock .zt-journey-sound{color:var(--ink);opacity:.76}
+#themeModeDock .zt-journey-sound[aria-pressed="true"]{opacity:1}
+#themeModeDock .zt-journey-sound .zt-sound-waves,#themeModeDock .zt-journey-sound[aria-pressed="true"] .zt-sound-off{display:none}
+#themeModeDock .zt-journey-sound[aria-pressed="true"] .zt-sound-waves{display:inline}
