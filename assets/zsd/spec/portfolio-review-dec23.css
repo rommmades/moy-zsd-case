@@ -408,3 +408,20 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 #page-moy-zsd .zt-page .zt-journey-breakdown.is-visible .zt-smoke-puff{animation-play-state:running}
 @keyframes zt-road-smoke{0%{opacity:.10;transform:translate(0,4px) scale(.65)}35%{opacity:.8}100%{opacity:0;transform:translate(6px,-17px) scale(1.45)}}
 @media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-journey-stories{display:none}}
+
+/* Responsive road story motion */
+#page-moy-zsd .zt-page .zt-coin-spin{transform-box:fill-box;transform-origin:center;animation:zt-coin-axis 2.8s linear infinite;animation-play-state:paused}
+#page-moy-zsd .zt-page .zt-journey-coin.is-visible .zt-coin-spin{animation-play-state:running}
+@keyframes zt-coin-axis{0%,50%,100%{transform:scaleX(1)}25%,75%{transform:scaleX(.075)}}
+#page-moy-zsd .zt-page .zt-breakdown-lights{opacity:.25;animation:zt-hazard-flash 1.18s steps(1,end) infinite;animation-play-state:paused}
+#page-moy-zsd .zt-page .zt-journey-breakdown.is-visible .zt-breakdown-lights{animation-play-state:running}
+@keyframes zt-hazard-flash{0%,100%{opacity:1}50%{opacity:.12}}
+#page-moy-zsd .zt-page .zt-fork-surface{stroke:var(--journey-surface);fill:none}
+#page-moy-zsd .zt-page .zt-fork-dash{stroke:var(--journey-dash);stroke-width:1.1;stroke-dasharray:7 10;fill:none}
+#page-moy-zsd .zt-page .zt-direction-plate{fill:#a7b8c1;stroke:#8fa4ae;stroke-width:.45;transition:fill .2s,stroke .2s}
+#page-moy-zsd .zt-page .zt-direction-arrow{stroke:#fff;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#page-moy-zsd .zt-page .zt-road-directions.is-lit .zt-direction-chosen .zt-direction-plate{fill:#00adbb;stroke:#0094a3}
+#page-moy-zsd .zt-page .zt-road-directions.is-lit .zt-direction-alt .zt-direction-plate{fill:#b4c2c9}
+#page-moy-zsd .zt-page .zt-board-led{opacity:.12;transition:opacity .2s}
+#page-moy-zsd .zt-page .zt-road-board.is-lit .zt-board-led{opacity:1;filter:drop-shadow(0 0 1px #f4bc5680)}
+@media(prefers-reduced-motion:reduce){#page-moy-zsd .zt-page .zt-road-fork{display:none}}
