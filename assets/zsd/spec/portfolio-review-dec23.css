@@ -436,3 +436,6 @@ html[data-theme=dark] #page-moy-zsd .zt-page #zsd-discovery .zt-case-cut[open]>s
 #themeModeDock .zt-journey-sound[aria-pressed="true"]{opacity:1}
 #themeModeDock .zt-journey-sound .zt-sound-waves,#themeModeDock .zt-journey-sound[aria-pressed="true"] .zt-sound-off{display:none}
 #themeModeDock .zt-journey-sound[aria-pressed="true"] .zt-sound-waves{display:inline}
+
+#page-moy-zsd .zt-page #zsd-discovery .zt-evidence-conclusion{margin:0 24px 24px;max-width:780px}
+@media(max-width:640px){#page-moy-zsd .zt-page #zsd-discovery .zt-evidence-conclusion{margin:0 14px 18px}}
