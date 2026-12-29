@@ -234,18 +234,15 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
     const r=stage.getBoundingClientRect(),L=r.left-rect.left,T=r.top-rect.top,W=r.width,H=r.height;
     if(W>0&&H>0){
      const atY=y=>{let lo=0,hi=total;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(surface.getPointAtLength(mid).y<y)lo=mid;else hi=mid;}return surface.getPointAtLength((lo+hi)/2)};
-     // Asymmetric partial cloverleaf, mirrored to fit the transponder illustration.
+     // Road layout traced from the owner's annotated sketch.
      // The central crossing stays behind the transponder, while broad merge curves
      // extend beyond its edges. No ramp doubles back onto the same road.
-     const center=atY(T+H*.48),crossSlope=.48;
-     const crossPoint=x=>({x,y:center.y+(x-center.x)*crossSlope});
-     const U=crossPoint(Math.max(-extend+4,L-W*.08)),V=crossPoint(Math.min(w+extend-4,L+W*1.10));
+     const U={x:Math.max(-extend+4,L-W*.08),y:T+(65-116.6)*H/393.2},V={x:Math.min(w+extend-4,L+W*1.10),y:T+(433.3-116.6)*H/393.2};
      branchGrad.setAttribute('x1',U.x);branchGrad.setAttribute('y1',U.y);branchGrad.setAttribute('x2',V.x);branchGrad.setAttribute('y2',V.y);
      branchMask.setAttribute('x',-extend);branchMask.setAttribute('y',0);branchMask.setAttribute('width',w+2*extend);branchMask.setAttribute('height',h);
      branchMaskRect.setAttribute('x',-extend);branchMaskRect.setAttribute('y',0);branchMaskRect.setAttribute('width',w+2*extend);branchMaskRect.setAttribute('height',h);
      const branchWidth=roadWidth*.69,rampWidth=branchWidth*.63;
      const xy=p=>p.x+' '+p.y;
-     const cross='M '+xy(U)+' L '+xy(V);
      const surfaces=el('g'),markings=el('g');junction.append(surfaces,markings);
      function road(d,width=branchWidth,fade=false,kind='cross'){
        const attrs=fade?{mask:'url(#zt-junction-fade)'}:{};
@@ -254,83 +251,40 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
        dashGroup.append(el('path',{class:'zt-junction-dash',d,'data-kind':kind}));
        surfaces.append(fillGroup);markings.append(dashGroup);
      }
-     road(cross,branchWidth,true);
      const unit=(x,y)=>{const len=Math.hypot(x,y)||1;return {x:x/len,y:y/len}};
-     const crossUnit=unit(1,crossSlope);
      const run=(p,v,l)=>({x:p.x+v.x*l,y:p.y+v.y*l});
-     const tangentY=y=>{const a=atY(y-4),b=atY(y+4);return unit(b.x-a.x,b.y-a.y)};
-     // Model an acceleration/deceleration taper, not a stroke that simply intersects
-     // another stroke. The first/last portions run nearly parallel to the road.
-     function withMergeLanes(d,arm){
-       const parts=d.match(/[MC]|-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi);if(!parts||parts[0]!=='M')return d;
-       const A={x:+parts[1],y:+parts[2]},C={x:+parts[4],y:+parts[5]},dir=Math.sign(C.y-A.y)||1;
-       const t=tangentY(A.y),side={x:arm*t.y,y:-arm*t.x};
-       const room=dir>0?A.y-(T-H*.59):(T+H*1.74)-A.y;
-       const len=Math.min(roadWidth*4.1,H*.36,Math.max(0,room));
-       let pre='M '+xy(A);
-       if(len>8){
-         const M=atY(A.y-dir*len),m=tangentY(M.y),shift=Math.min(roadWidth*.49,len*.18),S=run(A,side,shift);
-         const a=run(M,m,dir*len*.43),b=run(S,t,-dir*len*.43);
-         pre='M '+xy(M)+' C '+xy(a)+' '+xy(b)+' '+xy(S);
-         const CS=run(C,side,shift);parts[4]=CS.x;parts[5]=CS.y;
-       }
-       const n=parts.length,B={x:+parts[n-2],y:+parts[n-1]},D={x:+parts[n-4],y:+parts[n-3]},prior={x:+parts[n-6],y:+parts[n-5]};
-       const direct=unit(B.x-D.x,B.y-D.y),normal={x:-crossUnit.y,y:crossUnit.x},polarity=Math.sign((prior.x-B.x)*normal.x+(prior.y-B.y)*normal.y)||1;
-       const destX=direct.x>0?V.x:U.x,maxX=Math.abs(destX-B.x)/Math.max(.01,Math.abs(direct.x));
-       const tailLen=Math.min(branchWidth*4.4,H*.29,Math.max(0,maxX-branchWidth*.6));let post='';
-       if(tailLen>8){
-         const off=Math.min(branchWidth*.49,tailLen*.18),S=run(B,normal,polarity*off),DS=run(D,normal,polarity*off),E=run(B,direct,tailLen);
-         parts[n-4]=DS.x;parts[n-3]=DS.y;parts[n-2]=S.x;parts[n-1]=S.y;
-         post=' C '+xy(run(S,direct,tailLen*.43))+' '+xy(run(E,direct,-tailLen*.43))+' '+xy(E);
-       }
-       return pre+' '+parts.slice(3).join(' ')+post;
+     const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+     // Trace the five branches in Roman's 777×680 annotated sketch. Keep the
+     // road-relative proportions as the page changes, rather than inventing curves.
+     const referenceMain=[[0,530],[100,526],[200,517],[331,496],[419,466],[521,425],[620,377],[680,362]];
+     function refX(y){let a=referenceMain[0],b=referenceMain[1];for(let i=1;i<referenceMain.length;i++){a=referenceMain[i-1];b=referenceMain[i];if(y<=b[0])break}return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0])}
+     const refY=y=>T+(y-116.6)*H/393.2;
+     function mapPoint([x,y]){const Y=refY(y),M=atY(Y),r=refX(y),fraction=x<r?(x-r)/r:(x-r)/(777-r),space=x<r?M.x-U.x:V.x-M.x;return {x:M.x+fraction*space,y:Y}}
+     function mainPoint(y){return atY(refY(y))}
+     function tangentY(y){const p=atY(y-4),q=atY(y+4);return unit(q.x-p.x,q.y-p.y)}
+     // Cubics through the sketch's deliberate bend points, with continuous
+     // tangents at every knot and exactly matched tangents at both road joins.
+     function smoothPath(pts,first,last){
+       const tangents=pts.map((p,i)=>i===0?first:i===pts.length-1?last:unit(pts[i+1].x-pts[i-1].x,pts[i+1].y-pts[i-1].y));
+       let d='M '+xy(pts[0]);for(let i=0;i<pts.length-1;i++){
+         const a=pts[i],b=pts[i+1],len=distance(a,b),prev=i?distance(pts[i-1],a):len,next=i+2<pts.length?distance(b,pts[i+2]):len;
+         const h1=i===0?len*.50:Math.min(len,prev)*.34,h2=i===pts.length-2?len*.50:Math.min(len,next)*.34;
+         d+=' C '+xy(run(a,tangents[i],h1))+' '+xy(run(b,tangents[i+1],-h2))+' '+xy(b);
+       }return d;
      }
-     // The outer connectors surround two inner loop ramps.
-     // Endpoints share the exact road tangent, avoiding abrupt Y/T intersections.
-     for(const [side,arm,order] of [[-1,-1,0],[-1,1,1],[1,-1,1],[1,1,0]]){
-       const mainY=center.y+side*H*(arm===-1?(side===1?1.03:.83):order?.73:.54),A=atY(mainY);
-       const p0=atY(mainY-4),p1=atY(mainY+4),t=unit(p1.x-p0.x,p1.y-p0.y);
-       const available=arm<0?center.x-U.x:V.x-center.x;
-       if(available<rampWidth*2.8)continue;
-       const B=crossPoint(center.x+arm*available*(arm===-1?(side===1?.88:.76):order?.82:.62));
-       const toward={x:-side*t.x,y:-side*t.y},outward={x:arm*crossUnit.x,y:arm*crossUnit.y};
-       const dist=Math.hypot(B.x-A.x,B.y-A.y),handle=Math.min(dist*.51,H*.47);
-       let C=run(A,toward,handle),D=run(B,outward,-handle),ramp='M '+xy(A)+' C '+xy(C)+' '+xy(D)+' '+xy(B);
-       // The longer connectors sweep around the card, not through its center.
-       if(side===-1&&arm===-1){
-         // Pass outside and above the upper loop instead of crossing its pavement.
-         const P={x:A.x-W*.30,y:T-H*.19},v={x:-1,y:0};
-         C=run(A,toward,H*.14);D=run(B,outward,-Math.min(W*.15,H*.31));
-         ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(P,v,-W*.12))+' '+xy(P)+' C '+xy(run(P,v,W*.10))+' '+xy(D)+' '+xy(B);
-       }else if(side===1&&arm===-1){
-         const P={x:L+W*.15,y:T+H*1.11},v=unit(-.7,-1),k=Math.min(W*.16,H*.34);
-         const Q={x:A.x-W*.05,y:A.y-H*.28},q=unit(-.57,-.82),j=H*.115;
-         C=run(A,toward,H*.135);D=run(B,outward,-Math.min(W*.22,H*.47));
-         ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(Q,q,-j))+' '+xy(Q)+' C '+xy(run(Q,q,H*.26))+' '+xy(run(P,v,-k))+' '+xy(P)+' C '+xy(run(P,v,k))+' '+xy(D)+' '+xy(B);
-       }else if(side===-1&&arm===1&&available>H*.42){
-         const P={x:center.x+available*.60,y:center.y-H*.30},v=unit(.30,1),k=H*.19;
-         C=run(A,toward,H*.32);D=run(B,outward,-Math.min(available*.20,H*.15));
-         ramp='M '+xy(A)+' C '+xy(C)+' '+xy(run(P,v,-k))+' '+xy(P)+' C '+xy(run(P,v,k))+' '+xy(D)+' '+xy(B);
-       }
-       road(withMergeLanes(ramp,arm),rampWidth,true,'ramp');
-     }
-     // Loop connectors occupy the broad left-hand side, like the supplied plan.
-     // Each starts along the main alignment and ends tangentially on the diagonal.
-     const leftRun=center.x-U.x,rx=Math.min(leftRun*.19,W*.15),ry=H*.29;
-     if(rx>rampWidth*2.2){
-       const k=.55228475;
-       for(const side of [-1,1]){
-         const yA=center.y+side*H*.30,A=atY(yA),a0=atY(yA-4),a1=atY(yA+4),t=unit(a1.x-a0.x,a1.y-a0.y);
-         const away={x:side*t.x,y:side*t.y};
-         const P={x:A.x-rx,y:A.y+side*ry},Q={x:A.x-2*rx,y:A.y};
-         const B=crossPoint(center.x-leftRun*(side<0?.29:.43));
-         const towardCross=side<0?crossUnit:{x:-crossUnit.x,y:-crossUnit.y};
-         const qdir={x:0,y:-side},lastHandle=Math.min(rx*.75,Math.hypot(B.x-Q.x,B.y-Q.y)*.42);
-         const arc='M '+xy(A)+' C '+xy(run(A,away,k*ry))+' '+xy({x:P.x+k*rx,y:P.y})+' '+xy(P)
-           +' C '+xy({x:P.x-k*rx,y:P.y})+' '+xy({x:Q.x,y:Q.y+side*k*ry})+' '+xy(Q)
-           +' C '+xy(run(Q,qdir,Math.min(ry*.82,Math.hypot(B.x-Q.x,B.y-Q.y)*.52)))+' '+xy(run(B,towardCross,-lastHandle))+' '+xy(B);
-         road(withMergeLanes(arc,-1),rampWidth,true,'loop');
-       }
+     const crossMapped=x=>mapPoint([x,65+.474*x]);
+     const crossTangent=x=>{const a=crossMapped(Math.max(0,x-2)),b=crossMapped(Math.min(777,x+2));return unit(b.x-a.x,b.y-a.y)};
+     road(smoothPath([0,155,310,465,620,777].map(crossMapped),crossTangent(0),crossTangent(777)),branchWidth,true);
+     const traces=[
+       {kind:'ramp',main:-19,dir:1,ends:[78,87],crossDir:-1,knots:[[486,28],[416,23],[348,24],[286,56],[228,112],[167,124],[119,106]]},
+       {kind:'loop',main:262,dir:-1,ends:[366,248],crossDir:1,knots:[[508,194],[501,123],[464,77],[400,47],[343,57],[305,97],[295,151],[320,208]]},
+       {kind:'ramp',main:679,dir:-1,ends:[7,69],crossDir:-1,knots:[[360,620],[331,567],[270,528],[218,479],[200,418],[183,327],[158,256],[108,190],[58,126]]},
+       {kind:'loop',main:331,dir:1,ends:[120,132],crossDir:-1,knots:[[483,393],[449,441],[387,479],[326,473],[275,442],[248,390],[240,319],[230,256],[196,201],[155,160]]},
+       {kind:'ramp',main:20,dir:1,ends:[766,432],crossDir:1,knots:[[550,97],[579,169],[619,246],[670,329],[716,386]]}
+     ];
+     for(const tr of traces){
+       const A=mainPoint(tr.main),t=tangentY(A.y),first={x:t.x*tr.dir,y:t.y*tr.dir},B=crossMapped(tr.ends[0]),ct=crossTangent(tr.ends[0]),last={x:ct.x*tr.crossDir,y:ct.y*tr.crossDir};
+       road(smoothPath([A,...tr.knots.map(mapPoint),B],first,last),rampWidth,true,tr.kind);
      }
      svg.dataset.junctionTop=String(Math.round(atY(T).x-L));svg.dataset.junctionBottom=String(Math.round(atY(T+H).x-L));
     }
