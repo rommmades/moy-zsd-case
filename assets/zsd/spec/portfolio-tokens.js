@@ -269,20 +269,26 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  const carLayer=el('g',{mask:'url(#zt-journey-underground)'}),car=el('g',{class:'zt-journey-car'});
  car.append(el('image',{href:'assets/zsd/spec/zsd-journey-car.png?v=1',x:-12,y:-24,width:24,height:48,preserveAspectRatio:'xMidYMid meet'}));carLayer.append(car);svg.append(carLayer,gate);page.append(svg);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- // Opt-in, local-only sound feedback. No audio starts without a deliberate click.
+ // Sound feedback defaults on, remembers mute, and respects browser autoplay restrictions.
  const dock=document.getElementById('themeModeDock'),soundBtn=document.createElement('button');
  soundBtn.type='button';soundBtn.className='theme-choice zt-journey-sound';soundBtn.hidden=true;soundBtn.setAttribute('aria-pressed','false');
  soundBtn.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none"><path d="M4 9h4l5-4v14l-5-4H4Z" fill="currentColor"/><path class="zt-sound-waves" d="M16 8.5a5 5 0 0 1 0 7m2.9-10a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="zt-sound-off" d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
- let audioEnabled=false,audioCtx=null,audioMaster=null,previousJourneyLen=null;
+ let audioEnabled=true,audioCtx=null,audioMaster=null,previousJourneyLen=null;try{audioEnabled=localStorage.getItem('romades-zsd-sound')!=='off'}catch(e){}
  const seenSound=new Set();
  function updateSoundButton(){soundBtn.setAttribute('aria-pressed',String(audioEnabled));const title=audioEnabled?'Выключить звуки дороги':'Включить звуки дороги';soundBtn.title=title;soundBtn.setAttribute('aria-label',title);}
- function syncSoundAvailability(){const shown=location.hash.startsWith('#case/moy-zsd')&&!!page.getClientRects().length&&!reduced.matches;const supported=!!(window.AudioContext||window.webkitAudioContext);soundBtn.hidden=!shown||!supported;dock?.setAttribute('aria-label',shown&&supported?'Тема и звуки дороги':'Цветовая тема');if(!shown){previousJourneyLen=null;seenSound.clear();audioEnabled=false;if(audioMaster&&audioCtx)audioMaster.gain.setTargetAtTime(0,audioCtx.currentTime,.008);updateSoundButton();}}
+ function syncSoundAvailability(){const shown=location.hash.startsWith('#case/moy-zsd')&&!!page.getClientRects().length&&!reduced.matches;const supported=!!(window.AudioContext||window.webkitAudioContext);soundBtn.hidden=!shown||!supported;dock?.setAttribute('aria-label',shown&&supported?'Тема и звуки дороги':'Цветовая тема');if(!shown){previousJourneyLen=null;seenSound.clear();if(audioMaster&&audioCtx)audioMaster.gain.setTargetAtTime(0,audioCtx.currentTime,.008);}else if(audioEnabled&&!audioCtx){unlockRoadAudio()}else if(audioEnabled&&audioCtx?.state==='running'){audioMaster.gain.setTargetAtTime(.3,audioCtx.currentTime,.008);}updateSoundButton();}
  function makeAudio(){if(audioCtx)return true;try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioMaster=audioCtx.createGain();audioMaster.gain.value=0;audioMaster.connect(audioCtx.destination);return true}catch(e){return false}}
- soundBtn.addEventListener('click',async()=>{if(audioEnabled){audioEnabled=false;if(audioMaster&&audioCtx)audioMaster.gain.setTargetAtTime(0,audioCtx.currentTime,.008);updateSoundButton();return}if(!makeAudio())return;try{await audioCtx.resume();audioEnabled=audioCtx.state==='running';audioMaster.gain.setTargetAtTime(audioEnabled?.3:0,audioCtx.currentTime,.008);updateSoundButton()}catch(e){audioEnabled=false;updateSoundButton()}});
+ function unlockRoadAudio(){if(!audioEnabled||soundBtn.hidden||!makeAudio())return;const activate=()=>{if(audioCtx.state==='running')audioMaster.gain.setTargetAtTime(audioEnabled&&!soundBtn.hidden?.3:0,audioCtx.currentTime,.008)};if(audioCtx.state==='running'){activate();return}audioCtx.resume().then(activate).catch(()=>{});}
+ soundBtn.addEventListener('click',()=>{audioEnabled=!audioEnabled;try{localStorage.setItem('romades-zsd-sound',audioEnabled?'on':'off')}catch(e){}updateSoundButton();if(audioEnabled)unlockRoadAudio();else if(audioMaster&&audioCtx)audioMaster.gain.setTargetAtTime(0,audioCtx.currentTime,.008);});
+ document.addEventListener('click',unlockRoadAudio);document.addEventListener('keydown',unlockRoadAudio);document.addEventListener('pointerup',unlockRoadAudio,{passive:true});
  function ping(f,t,d,amp,type='sine'){const osc=audioCtx.createOscillator(),g=audioCtx.createGain();osc.type=type;osc.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);osc.connect(g);g.connect(audioMaster);osc.start(t);osc.stop(t+d+.02);}
  function clickHazard(t){const d=.035,n=Math.ceil(audioCtx.sampleRate*d),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),x=buf.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.exp(-i/(n*.17));const source=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),g=audioCtx.createGain();source.buffer=buf;filter.type='bandpass';filter.frequency.value=1300;filter.Q.value=.8;g.gain.value=.32;source.connect(filter);filter.connect(g);g.connect(audioMaster);source.start(t);ping(260,t,.04,.10,'triangle');}
- function playRoadSound(kind){if(!audioEnabled||!audioCtx||audioCtx.state!=='running'||document.hidden||reduced.matches)return;const t=audioCtx.currentTime+.012;
-   if(kind==='toll'){ping(1040,t,.145,.38,'sine');ping(2080,t,.082,.055);}
+ function playRoadSound(kind){if(!audioEnabled||soundBtn.hidden||!audioCtx||audioCtx.state!=='running'||document.hidden||reduced.matches)return;const t=audioCtx.currentTime+.012;
+   if(kind==='toll'){
+     // A compact two-part electronic confirmation: soft rising chirp, followed by a brighter locked tone.
+     const chirp=(f0,f1,at,d,amp)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+d*.5);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(amp,at+.012);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g);g.connect(audioMaster);o.start(at);o.stop(at+d+.015);};
+     chirp(860,1370,t,.092,.35);ping(1720,t+.094,.17,.32);ping(3440,t+.094,.075,.045);
+   }
    else if(kind==='coin'){for(const [f,d,amp] of [[1390,.24,.25],[2294,.18,.15],[3460,.11,.08],[4845,.06,.035]])ping(f,t,d,amp);}
    else if(kind==='hazard'){clickHazard(t);clickHazard(t+.59);}
  }
