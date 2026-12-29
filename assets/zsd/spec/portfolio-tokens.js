@@ -250,8 +250,15 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
  hazard.append(el('path',{d:'M 0 -6 L 6.2 4.5 H -6.2 Z',fill:'none',stroke:'#9a613d','stroke-opacity':.17,'stroke-width':2.1,transform:'translate(.45 .9)','stroke-linejoin':'round'}),el('path',{d:'M 0 -6 L 6.2 4.5 H -6.2 Z M 0 -2.2 L -2.9 2.6 H 2.9 Z',style:'fill:#d66f52','fill-rule':'evenodd','stroke-linejoin':'round'}),el('path',{d:'M -4.55 3.65 L 0 -4.5 L 4.55 3.65',fill:'none',stroke:'#f6b194','stroke-width':.55,'stroke-linejoin':'round'}));park.append(hazard);
  const smoke=el('g',{class:'zt-breakdown-smoke',transform:'translate(0 -18)'});for(const [x,y,r,delay] of [[-2,-3,8,0],[3,-11,10,-.9],[-4,-20,12,-1.8]])smoke.append(el('circle',{class:'zt-smoke-puff',cx:x,cy:y,r,fill:'url(#zt-smoke-haze)',style:'animation-delay:'+delay+'s'}));park.append(smoke);
  const gate=el('g',{class:'zt-toll-gate','aria-hidden':'true'});
- const supports=el('g',{class:'zt-toll-supports'});supports.append(el('rect',{x:-26,y:-2,width:52,height:8,rx:2,fill:'#9aabb340','transform':'translate(1.5 3.5)'}),el('rect',{x:-25,y:-4,width:50,height:8,rx:1.5,fill:'#c6d3d9',stroke:'#9daeb7','stroke-width':.5}),el('path',{d:'M -24 -3 L -18 3 L -12 -3 L -6 3 L 0 -3 L 6 3 L 12 -3 L 18 3 L 24 -3',stroke:'#8fa3ae','stroke-width':.7}));for(const x of [-24,24])supports.append(el('rect',{x:x-3,y:-7,width:6,height:14,rx:1.5,fill:'#a9bac2',stroke:'#91a4af','stroke-width':.5}));gate.append(supports);
- const gateSign=el('g',{class:'zt-toll-sign'});gateSign.append(el('rect',{x:-15,y:-15,width:30,height:30,rx:2.2,class:'zt-toll-sign-plate'}),el('rect',{x:-13.7,y:-13.7,width:27.4,height:27.4,rx:1.5,fill:'none',stroke:'#143b37','stroke-opacity':.42,'stroke-width':.65}));
+ // Two lane signs on one overhead frame. The green sign is centred over the driving lane.
+ const supports=el('g',{class:'zt-toll-supports'});supports.append(el('rect',{x:-54,y:-2,width:73,height:8,rx:2,fill:'#9aabb340',transform:'translate(1.5 3.5)'}),el('rect',{x:-53,y:-4,width:71,height:8,rx:1.5,fill:'#c6d3d9',stroke:'#9daeb7','stroke-width':.5}),el('path',{d:'M -52 -3 L -46 3 L -40 -3 L -34 3 L -28 -3 L -22 3 L -16 -3 L -10 3 L -4 -3 L 2 3 L 8 -3 L 14 3 L 17 -3',stroke:'#8fa3ae','stroke-width':.7}));
+ for(const x of [-52,17])supports.append(el('rect',{x:x-2.5,y:-7,width:5,height:14,rx:1.5,fill:'#a9bac2',stroke:'#91a4af','stroke-width':.5}));gate.append(supports);
+ const gateSign=el('g',{class:'zt-toll-sign zt-toll-sign--transponder'});gateSign.append(el('rect',{x:-15,y:-15,width:30,height:30,rx:2.2,class:'zt-toll-sign-plate'}),el('rect',{x:-13.7,y:-13.7,width:27.4,height:27.4,rx:1.5,fill:'none',stroke:'#143b37','stroke-opacity':.42,'stroke-width':.65}));
+ const cashSign=el('g',{class:'zt-toll-sign zt-toll-sign--cash',transform:'translate(-34 0)'});
+ cashSign.append(el('rect',{x:-15,y:-15,width:30,height:30,rx:2.2,class:'zt-toll-cash-plate'}),el('rect',{x:-13.7,y:-13.7,width:27.4,height:27.4,rx:1.5,fill:'none',stroke:'#684609','stroke-opacity':.36,'stroke-width':.65}));
+ // Cash: two offset banknotes and a coin. The same solid icon weight as the transponder sign.
+ cashSign.append(el('rect',{x:-10.8,y:-8.3,width:20,height:12.4,rx:1.4,fill:'#795417',transform:'rotate(-10)'}),el('rect',{x:-11,y:-5.8,width:20,height:12.4,rx:1.4,fill:'#624310',stroke:'#f1c55b','stroke-width':.7}),el('rect',{x:-8.5,y:-3.5,width:15,height:7.8,rx:.8,fill:'#f1c55b'}),el('circle',{cx:-1,cy:.4,r:2.8,fill:'#624310'}),el('path',{d:'M -7.8 -3.5 v1.7 h-1 M 5.7 4.3 v-1.7 h1',fill:'none',stroke:'#624310','stroke-width':.9,'stroke-linecap':'round'}),el('circle',{cx:7.3,cy:6.2,r:5,fill:'#624310',stroke:'#f1c55b','stroke-width':.8}),el('circle',{cx:7.3,cy:6.2,r:3.3,fill:'none',stroke:'#f1c55b','stroke-width':.7}));
+ gate.append(cashSign);
  // Solid front-view car and three contactless-wave arcs, as on the road sign.
  const roadGlyph=el('g',{transform:'translate(-15 -15)'});
  const carGlyph='M 4.8 14.4 L 6.6 10 Q 7.2 8.8 8.6 8.8 H 16.1 Q 17.6 8.8 18.2 10 L 20 14.3 Q 21.5 14.8 21.5 16.2 V 21.1 Q 21.5 21.9 20.5 21.9 H 19.9 V 23.6 Q 19.9 24.3 19.1 24.3 H 17.4 Q 16.6 24.3 16.6 23.6 V 21.9 H 8 V 23.6 Q 8 24.3 7.2 24.3 H 5.5 Q 4.7 24.3 4.7 23.6 V 21.9 H 4 Q 3 21.9 3 21.1 V 16.2 Q 3 14.8 4.8 14.4 Z M 8.2 10.5 H 16.5 L 18 14.2 H 6.7 Z M 5 16.8 Q 5 16.2 5.7 16.2 H 8.6 Q 9.3 16.2 9.3 16.9 V 18 H 5 Z M 15.4 16.9 Q 15.4 16.2 16.1 16.2 H 19 Q 19.7 16.2 19.7 16.8 V 18 H 15.4 Z';
@@ -403,9 +410,20 @@ if(impactMetrics.length&&'IntersectionObserver' in window){
    coin.style.display=saving?'':'none';burst.style.display=saving?'':'none';park.style.display=breakdown?'':'none';
    if(saving)coin.setAttribute('transform','translate('+saving.p.x+' '+saving.p.y+') scale('+scale+')');
    if(breakdown){park.setAttribute('transform','translate('+breakdown.p.x+' '+breakdown.p.y+') rotate('+breakdown.angle+') scale('+scale+')');hazard.setAttribute('transform','translate('+(breakdown.side*15)+' 34) rotate('+(-breakdown.side*19)+')');}
-   const toll=placeStory('#zsd-route',false,true)||placeStory('#zsd-route',false);
+   // Open the journey at the toll point, in the gap between the context card and UX analysis.
+   // It lives on the straight vertical road, so opening a disclosure never relocates the gantry.
+   const firstCut=page.querySelector('#zsd-discovery .zt-case-cut'),gapStart=context.bottom-rect.top,gapEnd=firstCut?firstCut.getBoundingClientRect().top-rect.top:discovery.top-rect.top;
+   const preferredGate=gapStart+(gapEnd-gapStart)*.53;
+   let toll=null;
+   const loGate=atLenY(Math.max(preY,gapStart-35)),hiGate=atLenY(Math.min(y0,gapEnd+25));
+   for(let l=loGate;l<=hiGate;l+=4){
+     const p=pointAt(l);if(ranges.some(([a,b])=>l>a-30*scale&&l<b+30*scale))continue;
+     const gs=Math.min(scale,(w+extend-p.x-1)/19,(p.x+extend-1)/55);if(gs<.36)continue;
+     if(!free({x:p.x-17*gs,y:p.y},40*gs,19*gs))continue;
+     const score=Math.abs(p.y-preferredGate);if(!toll||score<toll.score)toll={l,p,gs,score};
+   }
    gateL=toll?.l??null;gate.style.display=toll?'':'none';
-   if(toll){const angle=((toll.angle+90)%180+180)%180-90;gate.setAttribute('transform','translate('+toll.p.x+' '+toll.p.y+') rotate('+angle+') scale('+scale+')');}
+   if(toll)gate.setAttribute('transform','translate('+toll.p.x+' '+toll.p.y+') scale('+toll.gs+')');
    svg.dataset.gateLength=gateL===null?'':gateL.toFixed(2);
    svg.dataset.coinLength=coinL===null?'':coinL.toFixed(2);svg.dataset.breakdownLength=parkL===null?'':parkL.toFixed(2);
    svg.dataset.tunnelCount=String(ranges.length);svg.dataset.tunnelLengths=ranges.map(([a,b])=>Math.round(b-a)).join(',');dirty=false;return true;
