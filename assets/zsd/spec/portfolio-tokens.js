@@ -1,19 +1,27 @@
 (()=>{const page=document.querySelector('.zt-page');if(!page)return;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),visible=()=>location.hash.replace(/\/$/,'')==='#case/moy-zsd'&&!document.hidden;
 const hero=page.querySelector('[data-zt-cover]'), movie=hero.querySelector('.zt-cover-native');let coverOnscreen=false;
+// Native Figma exports are calibrated to sRGB. Prefer direct RGB VP9 to avoid
+// OS/hardware-specific YUV matrix decisions; MP4 remains a compatibility fallback.
+function preferredRgb(v,url){return url&&v.canPlayType('video/webm; codecs="vp9"')?url.replace(/-figma-dec25-nav-srgb\.mp4(?:\?v=\d+)?$/,'-figma-dec30-rgb.webm?v=1'):url}
+const coverMp4=movie.getAttribute('src');
+const coverRgb=preferredRgb(movie,coverMp4);
+if(coverRgb!==coverMp4)movie.src=coverRgb;
+function fallbackRgb(v,mp4){if(!mp4||v.dataset.ztRgbFallback||!v.getAttribute('src')?.includes('-figma-dec30-rgb.webm'))return false;v.dataset.ztRgbFallback='1';v.src=mp4;return true;}
+
 function syncPlayback(v,b){const running=!v.paused&&!v.ended;b.toggleAttribute('data-playing',running);if(b.textContent)b.textContent='';b.setAttribute('aria-label',running?'Приостановить анимацию':'Воспроизвести анимацию');return running}
 function uiCover(){hero.classList.toggle('is-running',!movie.paused&&!movie.ended);}
 function coverDraw(){const run=coverOnscreen&&visible()&&!reduced.matches;if(run){movie.muted=true;movie.play().then(uiCover,uiCover)}else movie.pause();uiCover();}
 movie.addEventListener('loadeddata',()=>{hero.classList.add('zt-native-ready');uiCover()});
 const playbackEvents=['play','playing','pause','ended','emptied','timeupdate','seeking','seeked'];
 for(const name of playbackEvents)movie.addEventListener(name,uiCover);
-movie.addEventListener('error',()=>{hero.classList.remove('zt-native-ready');uiCover()});
+movie.addEventListener('error',()=>{hero.classList.remove('zt-native-ready');if(fallbackRgb(movie,coverMp4)){coverDraw();return}uiCover()});
 
 const videos=[...page.querySelectorAll('[data-zt-video]')].map(v=>({v,button:v.closest('figure').querySelector('.zt-film-control'),inside:false,manual:false}));
 function drawVideo(o){syncPlayback(o.v,o.button);}
 function preparePoster(v){if(!v.getAttribute('poster')&&v.dataset.ztPoster)v.poster=v.dataset.ztPoster;}
-function playVideo(o,force=false){if(!visible()||(!force&&(!o.inside||o.manual||reduced.matches)))return;preparePoster(o.v);if(!o.v.getAttribute('src'))o.v.src=o.v.dataset.ztVideo;o.v.muted=true;o.v.play().then(()=>drawVideo(o),()=>drawVideo(o));drawVideo(o);}
-for(const o of videos){o.button.addEventListener('click',()=>{if(o.v.paused||o.v.ended){o.manual=false;playVideo(o,true)}else{o.manual=true;o.v.pause();drawVideo(o)}});for(const name of [...playbackEvents,'error'])o.v.addEventListener(name,()=>drawVideo(o));drawVideo(o);}
+function playVideo(o,force=false){if(!visible()||(!force&&(!o.inside||o.manual||reduced.matches)))return;preparePoster(o.v);if(!o.v.getAttribute('src'))o.v.src=o.v.dataset.ztRgbFallback?o.v.dataset.ztVideo:preferredRgb(o.v,o.v.dataset.ztVideo);o.v.muted=true;o.v.play().then(()=>drawVideo(o),()=>drawVideo(o));drawVideo(o);}
+for(const o of videos){o.button.addEventListener('click',()=>{if(o.v.paused||o.v.ended){o.manual=false;playVideo(o,true)}else{o.manual=true;o.v.pause();drawVideo(o)}});for(const name of playbackEvents)o.v.addEventListener(name,()=>drawVideo(o));o.v.addEventListener('error',()=>{if(fallbackRgb(o.v,o.v.dataset.ztVideo)){if(o.inside&&!o.manual)playVideo(o);return}drawVideo(o)});drawVideo(o);}
 const io=new IntersectionObserver(events=>{for(const e of events){if(e.target===hero){coverOnscreen=e.isIntersecting;coverDraw();continue}const o=videos.find(x=>x.v===e.target);if(!o)continue;if(e.intersectionRatio>=.43){o.inside=true;playVideo(o)}else if(e.intersectionRatio<.2){o.inside=false;o.manual=false;o.v.pause();drawVideo(o)}}},{threshold:[0,.2,.43]});
 io.observe(hero);for(const o of videos)io.observe(o.v);
 const mediaNear=new IntersectionObserver(events=>{for(const e of events)if(e.isIntersecting){if(e.target.tagName==='VIDEO')preparePoster(e.target);else e.target.setAttribute('data-zt-impact-ready','');mediaNear.unobserve(e.target);}},{rootMargin:'1200px 0px'});for(const o of videos)mediaNear.observe(o.v);const impactArtGrid=page.querySelector('.zt-impact-grid');if(impactArtGrid)mediaNear.observe(impactArtGrid);
